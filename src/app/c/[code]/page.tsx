@@ -1,0 +1,127 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LoyaltyButtons } from "@/components/loyalty-buttons";
+import { StampDots } from "@/components/stamp-dots";
+import { getCardTheme } from "@/config/themes";
+import { getStaff } from "@/lib/auth";
+import { plural } from "@/lib/format";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const metadata: Metadata = { title: { absolute: "Ma carte de fidélité" } };
+
+type OpenedCard =
+  | { ok: false; reason: "unknown" }
+  | { ok: false; reason: "disabled"; business_name: string; business_slug: string }
+  | {
+      ok: true;
+      code: string;
+      business_id: string;
+      business_name: string;
+      business_slug: string;
+      stamps_required: number;
+      reward_label: string;
+      client_id: string;
+      display_name: string;
+      stamps: number;
+    };
+
+/** Premier scan : la fonction SQL crée la fiche « Client N ». */
+async function openCard(code: string): Promise<OpenedCard> {
+  const { data, error } = await createAdminClient().rpc("open_card", { p_code: code });
+  if (error) throw error;
+  return data as OpenedCard;
+}
+
+export default async function CardPage({ params }: PageProps<"/c/[code]">) {
+  const { code } = await params;
+  const card = await openCard(decodeURIComponent(code));
+
+  if (!card.ok) {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
+        <h1 className="text-2xl font-bold">
+          {card.reason === "disabled" ? "Carte désactivée" : "Carte inconnue"}
+        </h1>
+        <p className="max-w-xs text-muted-foreground">
+          {card.reason === "disabled"
+            ? `Cette carte a été remplacée. Demande ta nouvelle carte à ${card.business_name}.`
+            : "Ce lien ne correspond à aucune carte. Demande de l'aide au comptoir."}
+        </p>
+      </main>
+    );
+  }
+
+  const staff = await getStaff();
+  const isCafeStaff = staff?.business.id === card.business_id;
+  const theme = getCardTheme(card.business_slug);
+  const remaining = Math.max(card.stamps_required - card.stamps, 0);
+
+  return (
+    <main className="min-h-dvh p-4" style={{ background: theme.background }}>
+      <div className="mx-auto grid max-w-md gap-5">
+        <section
+          className="grid gap-5 rounded-3xl p-6 text-white shadow-lg"
+          style={{ background: theme.card }}
+        >
+          <div>
+            <p className="text-sm opacity-80">Carte de fidélité</p>
+            <h1 className="text-2xl font-bold">{card.business_name}</h1>
+          </div>
+          <StampDots
+            stamps={card.stamps}
+            required={card.stamps_required}
+            color={theme.accent}
+            onColor={theme.onAccent}
+          />
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-sm opacity-80">{card.display_name}</p>
+              <p className="font-heading text-3xl font-bold">
+                {card.stamps} / {card.stamps_required}
+              </p>
+            </div>
+            <p className="text-sm opacity-80">{card.code.split("-").slice(0, 2).join("-")}</p>
+          </div>
+          <p
+            className="rounded-xl px-4 py-3 text-center font-semibold"
+            style={{ background: theme.accent, color: theme.onAccent }}
+          >
+            {remaining === 0
+              ? `Récompense prête : ${card.reward_label}`
+              : `Encore ${plural(remaining, "café")} avant : ${card.reward_label}`}
+          </p>
+        </section>
+
+        {isCafeStaff ? (
+          <>
+            <LoyaltyButtons
+              clientId={card.client_id}
+              cardCode={card.code}
+              rewardReady={remaining === 0}
+              rewardLabel={card.reward_label}
+            />
+            <Link
+              href={`/clients/${card.client_id}`}
+              className="py-3 text-center text-sm font-medium underline underline-offset-4"
+            >
+              Voir la fiche de {card.display_name}
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="text-center text-sm text-[#5A534D]">
+              Présente cette carte au comptoir à chaque café.
+            </p>
+            {/* Phase 2 : bouton « Ajouter à Google Wallet ». */}
+            <Link
+              href={`/login?next=${encodeURIComponent(`/c/${card.code}`)}`}
+              className="py-3 text-center text-xs text-[#5A534D] underline underline-offset-4"
+            >
+              Espace personnel du café
+            </Link>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
