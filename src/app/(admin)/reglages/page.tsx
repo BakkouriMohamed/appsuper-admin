@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireOwner } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { AddStaffForm, RemoveStaffButton, SettingsForm } from "./settings-forms";
+
+export const metadata: Metadata = { title: "Réglages" };
+
+export default async function SettingsPage() {
+  const { business, userId } = await requireOwner();
+  const supabase = await createClient();
+  const { data: team, error } = await supabase
+    .from("staff")
+    .select("user_id, email, role")
+    .order("created_at");
+  if (error) throw error;
+
+  return (
+    <>
+      <PageHeader title="Réglages" />
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-lg">Café et récompense</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SettingsForm business={business} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-lg">Équipe</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-6">
+          <ul className="divide-y">
+            {team.map((member) => (
+              <li key={member.user_id} className="flex min-h-14 items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{member.email}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {member.role === "owner" ? "Gérant" : "Équipe"}
+                  </p>
+                </div>
+                {member.user_id !== userId && (
+                  <RemoveStaffButton userId={member.user_id} email={member.email} />
+                )}
+              </li>
+            ))}
+          </ul>
+          <AddStaffForm />
+        </CardContent>
+      </Card>
+    </>
+  );
+}
