@@ -71,7 +71,7 @@ N'exécute pas `supabase/seed.sql` en ligne : son mot de passe est public.
 - Règles des cafés et des récompenses : `supabase/migrations/20261223190200_functions.sql` (en créant une nouvelle migration)
 - Envoi des notifications (phase 2, Google Wallet) : `src/lib/wallet/index.ts`
 
-## Site super-admin
+## Site admincomptoir (super-admin)
 
 Le dossier `superadmin/` est un deuxième site, réservé au propriétaire de Comptoir : liste des cafés, ajout d'un café avec son gérant, mot de passe des gérants, suspension d'un café. Il partage la même base Supabase.
 

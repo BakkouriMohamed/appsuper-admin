@@ -11,10 +11,7 @@ export default async function SuperAdminLayout({ children }: { children: React.R
       <header className="bg-primary text-brand-cream">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 md:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-3 rounded-lg">
-            <Logo onDark className="h-9 shrink-0 text-brand-cream" />
-            <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-semibold text-foreground">
-              Super-admin
-            </span>
+            <Logo onDark className="text-xl text-brand-cream sm:text-2xl" />
           </Link>
           <form action={logout} className="flex min-w-0 items-center gap-3">
             <span className="hidden truncate text-sm text-brand-cream/85 sm:block">{email}</span>

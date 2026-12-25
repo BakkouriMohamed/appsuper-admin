@@ -11,9 +11,9 @@ export default async function LoginPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-primary p-4">
       <div className="grid w-full max-w-sm gap-8 rounded-2xl bg-card p-6 sm:p-8">
-        <Logo className="h-12 text-primary" />
+        <Logo className="text-3xl text-primary" />
         <div className="grid gap-1">
-          <h1 className="text-2xl font-bold">Super-admin</h1>
+          <h1 className="text-2xl font-bold">Connexion</h1>
           <p className="text-muted-foreground">Gestion de tous les cafés.</p>
         </div>
         <LoginForm />

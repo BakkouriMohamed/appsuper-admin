@@ -6,7 +6,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Comptoir Super-admin", template: "%s · Comptoir Super-admin" },
+  title: { default: "admincomptoir", template: "%s · admincomptoir" },
   description: "Gestion des cafés",
   robots: { index: false, follow: false },
 };
