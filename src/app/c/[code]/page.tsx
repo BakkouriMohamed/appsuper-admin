@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: { absolute: "Ma carte de fidélité" 
 
 type OpenedCard =
   | { ok: false; reason: "unknown" }
-  | { ok: false; reason: "disabled"; business_name: string; business_slug: string }
+  | { ok: false; reason: "disabled" | "suspended"; business_name: string; business_slug: string }
   | {
       ok: true;
       code: string;
@@ -24,6 +24,12 @@ type OpenedCard =
       display_name: string;
       stamps: number;
     };
+
+const REFUSED_TITLES = {
+  unknown: "Carte inconnue",
+  disabled: "Carte désactivée",
+  suspended: "Carte en pause",
+};
 
 /** Premier scan : la fonction SQL crée la fiche « Client N ». */
 async function openCard(code: string): Promise<OpenedCard> {
@@ -39,13 +45,13 @@ export default async function CardPage({ params }: PageProps<"/c/[code]">) {
   if (!card.ok) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
-        <h1 className="text-2xl font-bold">
-          {card.reason === "disabled" ? "Carte désactivée" : "Carte inconnue"}
-        </h1>
+        <h1 className="text-2xl font-bold">{REFUSED_TITLES[card.reason]}</h1>
         <p className="max-w-xs text-muted-foreground">
-          {card.reason === "disabled"
-            ? `Cette carte a été remplacée. Demande ta nouvelle carte à ${card.business_name}.`
-            : "Ce lien ne correspond à aucune carte. Demande de l'aide au comptoir."}
+          {card.reason === "unknown"
+            ? "Ce lien ne correspond à aucune carte. Demande de l'aide au comptoir."
+            : card.reason === "disabled"
+              ? `Cette carte a été remplacée. Demande ta nouvelle carte à ${card.business_name}.`
+              : `La carte de fidélité de ${card.business_name} est en pause. Tes cafés sont gardés.`}
         </p>
       </main>
     );

@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "businesses": {
                   Row: {
-                    "card_prefix": string,"created_at": string,"id": string,"last_card_number": number,"last_client_number": number,"name": string,"reward_label": string,"slug": string,"stamp_cooldown_minutes": number,"stamps_required": number
+                    "card_prefix": string,"created_at": string,"id": string,"last_card_number": number,"last_client_number": number,"name": string,"reward_label": string,"slug": string,"stamp_cooldown_minutes": number,"stamps_required": number,"suspended_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "card_prefix": string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name": string,"reward_label"?: string,"slug": string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number
+                    "card_prefix": string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name": string,"reward_label"?: string,"slug": string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
                   }
                   Update: {
-                    "card_prefix"?: string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name"?: string,"reward_label"?: string,"slug"?: string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number
+                    "card_prefix"?: string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name"?: string,"reward_label"?: string,"slug"?: string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
                   }
                   Relationships: [
                     
@@ -129,6 +129,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"super_admins": {
+                  Row: {
+                    "created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"visits": {
                   Row: {
                     "card_code": string | null,"client_id": string,"created_at": string,"id": number,"staff_user_id": string | null,"type": string
@@ -164,10 +178,18 @@ isOneToOne: false
             "add_stamp":
 { Args: { "p_card_code"?: string,"p_client_id": string }; Returns: Json
                            },
+"business_overview":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "card_prefix": string,"cards": number,"clients": number,"created_at": string,"id": string,"last_visit_at": string,"name": string,"suspended_at": string,"visits_30d": number
+            }[]
+                           },
 "client_overview":
 { Args: { "p_window_days": number }; Returns: {
               "card_code": string,"created_at": string,"display_name": string,"first_name": string,"id": string,"last_visit_at": string,"number": number,"recent_visits": number,"stamps": number,"total_visits": number
             }[]
+                           },
+"create_business":
+{ Args: { "p_card_prefix": string,"p_name": string,"p_owner_email": string,"p_owner_id": string,"p_reward_label": string,"p_slug": string,"p_stamps_required": number }; Returns: Json
                            },
 "create_cards":
 { Args: { "p_business_id": string,"p_count": number }; Returns: string[]
@@ -182,6 +204,9 @@ isOneToOne: false
 { Args: { "p_count": number }; Returns: string[]
                            },
 "is_owner":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_super_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "my_business_id":

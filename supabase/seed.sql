@@ -26,3 +26,6 @@ values ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-0000000
 
 -- 10 cartes non attribuées : CHS-0001-XXXX à CHS-0010-XXXX
 select public.create_cards('00000000-0000-4000-8000-000000000001', 10);
+
+-- Le même compte ouvre aussi le site super-admin en local.
+insert into public.super_admins (user_id) values ('00000000-0000-4000-8000-000000000002');

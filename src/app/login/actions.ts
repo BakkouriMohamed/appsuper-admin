@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-result";
 import { safeRedirectPath } from "@/lib/redirect";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export async function login(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -28,7 +29,18 @@ export async function login(_: ActionState, formData: FormData): Promise<ActionS
     .maybeSingle();
   if (!staff) {
     await supabase.auth.signOut({ scope: "local" });
-    return { ok: false, message: "Ce compte n'est lié à aucun café." };
+    // La RLS cache aussi l'équipe d'un café suspendu : on vérifie côté serveur pour donner la vraie raison.
+    const { data: suspended } = await createAdminClient()
+      .from("staff")
+      .select("user_id")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+    return {
+      ok: false,
+      message: suspended
+        ? "L'accès de ce café est suspendu. Contacte Comptoir."
+        : "Ce compte n'est lié à aucun café.",
+    };
   }
   redirect(safeRedirectPath(formData.get("next")));
 }
