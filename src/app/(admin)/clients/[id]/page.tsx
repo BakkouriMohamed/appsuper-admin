@@ -70,7 +70,7 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
           <StampDots
             stamps={client.stamps}
             required={business.stamps_required}
-            color="#17604F"
+            color="#1F6650"
             onColor="#FFFFFF"
           />
           {activeCard && (

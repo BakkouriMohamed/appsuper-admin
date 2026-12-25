@@ -2,10 +2,10 @@
 type CardTheme = { background: string; card: string; accent: string; onAccent: string };
 
 const DEFAULT_THEME: CardTheme = {
-  background: "#F6F5F2",
-  card: "#17604F",
+  background: "#FBF7EE",
+  card: "#1F6650",
   accent: "#F2B33D",
-  onAccent: "#1E1A17",
+  onAccent: "#12382D",
 };
 
 const THEMES: Record<string, CardTheme> = {

@@ -3,24 +3,26 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #f6f5f2;
-  --foreground: #1e1a17;
+  --background: #fbf7ee;
+  --foreground: #12382d;
   --card: #ffffff;
-  --card-foreground: #1e1a17;
+  --card-foreground: #12382d;
   --popover: #ffffff;
-  --popover-foreground: #1e1a17;
-  --primary: #17604f;
+  --popover-foreground: #12382d;
+  --primary: #1f6650;
   --primary-foreground: #ffffff;
-  --secondary: #efedea;
-  --secondary-foreground: #1e1a17;
-  --muted: #efedea;
-  --muted-foreground: #5a534d;
-  --accent: #efedea;
-  --accent-foreground: #1e1a17;
+  --secondary: #f1ede1;
+  --secondary-foreground: #12382d;
+  --muted: #f1ede1;
+  --muted-foreground: #4d5f57;
+  --accent: #f1ede1;
+  --accent-foreground: #12382d;
+  --brand-yellow: #f2b33d;
+  --brand-cream: #fbf3e4;
   --destructive: #b3261e;
-  --border: #e4e1dc;
-  --input: #d6d2cc;
-  --ring: #17604f;
+  --border: #e6e1d2;
+  --input: #d3cdbb;
+  --ring: #1f6650;
 }
 
 @theme inline {
@@ -38,6 +40,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-cream: var(--brand-cream);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);

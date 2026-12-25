@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Logo } from "@/components/logo";
 import { getStaff } from "@/lib/auth";
 import { safeRedirectPath } from "@/lib/redirect";
 import { LoginForm } from "./login-form";
@@ -16,7 +17,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>
-            <h1 className="text-2xl font-bold">Appsuper</h1>
+            <h1>
+              <Logo className="h-14 text-primary" />
+            </h1>
           </CardTitle>
           <CardDescription>Espace réservé au personnel du café.</CardDescription>
         </CardHeader>

@@ -109,13 +109,13 @@ export default async function CardPage({ params }: PageProps<"/c/[code]">) {
           </>
         ) : (
           <>
-            <p className="text-center text-sm text-[#5A534D]">
+            <p className="text-center text-sm text-muted-foreground">
               Présente cette carte au comptoir à chaque café.
             </p>
             {/* Phase 2 : bouton « Ajouter à Google Wallet ». */}
             <Link
               href={`/login?next=${encodeURIComponent(`/c/${card.code}`)}`}
-              className="py-3 text-center text-xs text-[#5A534D] underline underline-offset-4"
+              className="py-3 text-center text-xs text-muted-foreground underline underline-offset-4"
             >
               Espace personnel du café
             </Link>

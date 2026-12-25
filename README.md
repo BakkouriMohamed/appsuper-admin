@@ -1,4 +1,4 @@
-# Appsuper admin
+# Comptoir admin
 
 Site du gérant pour la carte de fidélité des cafés. Premier café : CHAMSS COFFEE.
 

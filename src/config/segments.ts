@@ -14,7 +14,7 @@ export const SEGMENTS = {
   fideles: {
     label: "Fidèles",
     rule: `${SEGMENT_RULES.loyalMinVisits} visites ou plus en ${SEGMENT_RULES.loyalWindowDays} jours.`,
-    className: "bg-[#E3F1EC] text-[#17604F]",
+    className: "bg-[#E3F1EC] text-primary",
   },
   relancer: {
     label: "À relancer",
@@ -24,7 +24,7 @@ export const SEGMENTS = {
   rares: {
     label: "Rares",
     rule: "Viennent de temps en temps.",
-    className: "bg-[#EFEDEA] text-[#5A534D]",
+    className: "bg-muted text-muted-foreground",
   },
   nouveaux: {
     label: "Nouveaux",

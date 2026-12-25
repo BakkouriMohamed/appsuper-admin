@@ -25,9 +25,9 @@ export function NavLinks({ isOwner }: { isOwner: boolean }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-[#E8E3DD]",
+                "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-brand-cream",
                 "md:min-h-11 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm",
-                active ? "bg-[#17604F] text-white" : "hover:bg-white/10",
+                active ? "bg-brand-yellow text-foreground" : "hover:bg-white/10",
               )}
             >
               <Icon className="size-5" aria-hidden />

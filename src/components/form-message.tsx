@@ -8,7 +8,7 @@ export function FormMessage({ state }: { state: ActionState }) {
         <p
           className={cn(
             "rounded-lg px-4 py-3 text-sm font-medium",
-            state.ok ? "bg-[#E3F1EC] text-[#17604F]" : "bg-[#FBEEDD] text-[#8A440A]",
+            state.ok ? "bg-[#E3F1EC] text-primary" : "bg-[#FBEEDD] text-[#8A440A]",
           )}
         >
           {state.message}
