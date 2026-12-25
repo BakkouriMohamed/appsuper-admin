@@ -70,3 +70,22 @@ N'exécute pas `supabase/seed.sql` en ligne : son mot de passe est public.
 - Couleurs de la carte par café : `src/config/themes.ts`
 - Règles des cafés et des récompenses : `supabase/migrations/20261223190200_functions.sql` (en créant une nouvelle migration)
 - Envoi des notifications (phase 2, Google Wallet) : `src/lib/wallet/index.ts`
+
+## Site super-admin
+
+Le dossier `superadmin/` est un deuxième site, réservé au propriétaire de Comptoir : liste des cafés, ajout d'un café avec son gérant, mot de passe des gérants, suspension d'un café. Il partage la même base Supabase.
+
+En local, avec la base déjà lancée :
+
+```bash
+cd superadmin
+npm install
+cp .env.example .env.local  # mêmes clés que le site des cafés
+npm run dev                 # http://localhost:3001, même compte de test
+```
+
+En ligne :
+
+1. Dans Supabase > **SQL Editor**, exécute `supabase/migrations/20261223210000_super_admin.sql`, puis `supabase/snippets/creer-un-super-admin.sql` avec ton email.
+2. Sur [vercel.com/new](https://vercel.com/new), importe ce repo une deuxième fois et choisis `superadmin` comme **Root Directory**.
+3. Ajoute les variables de `superadmin/.env.example`. `ADMIN_SITE_URL` est l'adresse du site des cafés.

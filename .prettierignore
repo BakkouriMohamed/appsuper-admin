@@ -3,5 +3,5 @@ node_modules
 package-lock.json
 AGENTS.md
 supabase/config.jsonc
-src/lib/supabase/database.types.ts
+database.types.ts
 CLAUDE.md
