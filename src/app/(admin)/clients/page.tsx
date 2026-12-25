@@ -18,12 +18,11 @@ export const metadata: Metadata = { title: "Clients" };
 const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export default async function ClientsPage({ searchParams }: PageProps<"/clients">) {
-  const { business } = await requireStaff();
+  const [{ business }, all] = await Promise.all([requireStaff(), getClients()]);
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const segment = isSegment(params.groupe) ? params.groupe : null;
 
-  const all = await getClients();
   const counts = countBySegment(all);
   const needle = normalize(query);
   const clients = all.filter(

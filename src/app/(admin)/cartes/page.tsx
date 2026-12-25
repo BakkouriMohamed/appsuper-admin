@@ -15,8 +15,7 @@ import { DisableCardButton, GenerateCardsForm } from "./card-forms";
 export const metadata: Metadata = { title: "Cartes" };
 
 export default async function CardsPage() {
-  await requireOwner();
-  const cards = await getCards();
+  const [, cards] = await Promise.all([requireOwner(), getCards()]);
   const unassigned = cards.filter((card) => card.status === "unassigned").length;
 
   return (

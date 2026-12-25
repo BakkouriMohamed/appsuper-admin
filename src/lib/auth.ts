@@ -6,15 +6,15 @@ import { createClient } from "@/lib/supabase/server";
 /** Membre du staff connecté avec son café, ou null. */
 export const getStaff = cache(async () => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  // getClaims vérifie la signature du jeton sur place : getUser ferait un aller-retour de plus à chaque clic.
+  const { data: session } = await supabase.auth.getClaims();
+  const userId = session?.claims.sub;
+  if (!userId) return null;
 
   const { data, error } = await supabase
     .from("staff")
     .select("user_id, role, email, business:businesses!inner(*)")
-    .eq("user_id", user.id)
+    .eq("user_id", userId)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;

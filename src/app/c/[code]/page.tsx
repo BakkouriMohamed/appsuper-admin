@@ -40,7 +40,7 @@ async function openCard(code: string): Promise<OpenedCard> {
 
 export default async function CardPage({ params }: PageProps<"/c/[code]">) {
   const { code } = await params;
-  const card = await openCard(decodeURIComponent(code));
+  const [card, staff] = await Promise.all([openCard(decodeURIComponent(code)), getStaff()]);
 
   if (!card.ok) {
     return (
@@ -57,7 +57,6 @@ export default async function CardPage({ params }: PageProps<"/c/[code]">) {
     );
   }
 
-  const staff = await getStaff();
   const isCafeStaff = staff?.business.id === card.business_id;
   const theme = getCardTheme(card.business_slug);
   const remaining = Math.max(card.stamps_required - card.stamps, 0);

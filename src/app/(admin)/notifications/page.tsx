@@ -15,10 +15,10 @@ export const metadata: Metadata = { title: "Messages" };
 const STATUS_LABELS: Record<string, string> = { draft: "Brouillon", sent: "Envoyé", failed: "Échec" };
 
 export default async function NotificationsPage({ searchParams }: PageProps<"/notifications">) {
-  await requireOwner();
   const { groupe } = await searchParams;
   const supabase = await createClient();
-  const [clients, { data: notifications, error }] = await Promise.all([
+  const [, clients, { data: notifications, error }] = await Promise.all([
+    requireOwner(),
     getClients(),
     supabase
       .from("notifications")

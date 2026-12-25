@@ -13,8 +13,12 @@ import { countBySegment } from "@/lib/segments";
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 export default async function DashboardPage() {
-  const { isOwner } = await requireStaff();
-  const [stats, clients, visits] = await Promise.all([getDashboardStats(), getClients(), getRecentVisits(5)]);
+  const [{ isOwner }, stats, clients, visits] = await Promise.all([
+    requireStaff(),
+    getDashboardStats(),
+    getClients(),
+    getRecentVisits(5),
+  ]);
   const counts = countBySegment(clients);
   const figures = [
     { label: "Clients", value: stats.clients },

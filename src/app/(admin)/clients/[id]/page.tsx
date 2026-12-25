@@ -16,12 +16,12 @@ export const metadata: Metadata = { title: "Fiche client" };
 const HISTORY_LIMIT = 50;
 
 export default async function ClientPage({ params }: PageProps<"/clients/[id]">) {
-  const { business, isOwner } = await requireStaff();
   const { id } = await params;
   if (!z.guid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [clientResult, visitsResult] = await Promise.all([
+  const [{ business, isOwner }, clientResult, visitsResult] = await Promise.all([
+    requireStaff(),
     supabase.from("clients").select("*, cards(code, status)").eq("id", id).maybeSingle(),
     supabase
       .from("visits")

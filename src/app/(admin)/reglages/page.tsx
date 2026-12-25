@@ -8,12 +8,11 @@ import { AddStaffForm, RemoveStaffButton, SettingsForm } from "./settings-forms"
 export const metadata: Metadata = { title: "Réglages" };
 
 export default async function SettingsPage() {
-  const { business, userId } = await requireOwner();
   const supabase = await createClient();
-  const { data: team, error } = await supabase
-    .from("staff")
-    .select("user_id, email, role")
-    .order("created_at");
+  const [{ business, userId }, { data: team, error }] = await Promise.all([
+    requireOwner(),
+    supabase.from("staff").select("user_id, email, role").order("created_at"),
+  ]);
   if (error) throw error;
 
   return (
