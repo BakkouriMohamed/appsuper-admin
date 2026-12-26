@@ -1,9 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { GENERIC_ERROR, toActionState, type ActionState } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
+import { syncWalletCard } from "@/lib/wallet";
 
 const renameSchema = z.object({
   first_name: z.string().trim().max(60, "Le prénom est trop long."),
@@ -24,8 +26,10 @@ export async function renameClient(
     p_birthday: parsed.data.birthday || undefined,
   });
   if (error) return { ok: false, message: GENERIC_ERROR };
+  const result = toActionState(data, "Client enregistré.");
+  if (result.ok) after(() => syncWalletCard(clientId));
   refresh();
-  return toActionState(data, "Client enregistré.");
+  return result;
 }
 
 export async function replaceCard(
@@ -39,6 +43,8 @@ export async function replaceCard(
     p_new_code: String(formData.get("code") ?? ""),
   });
   if (error) return { ok: false, message: GENERIC_ERROR };
+  const result = toActionState(data, "Nouvelle carte liée. L'ancienne est désactivée.");
+  if (result.ok) after(() => syncWalletCard(clientId));
   refresh();
-  return toActionState(data, "Nouvelle carte liée. L'ancienne est désactivée.");
+  return result;
 }

@@ -5,9 +5,11 @@ import { z } from "zod";
 import { isSegment } from "@/config/segments";
 import { GENERIC_ERROR, type ActionState } from "@/lib/action-result";
 import { requireOwner } from "@/lib/auth";
+import { getClients } from "@/lib/data";
+import { plural } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { getWalletService } from "@/lib/wallet";
+import { isWalletEnabled, sendNotification } from "@/lib/wallet";
 
 const schema = z.object({
   target: z.string().transform((value, context) => {
@@ -43,10 +45,14 @@ export async function createNotification(_: ActionState, formData: FormData): Pr
     .single();
   if (error) return { ok: false, message: GENERIC_ERROR };
 
-  const { status } = await getWalletService().sendNotification({
+  const clientIds =
+    target.type === "client"
+      ? [target.clientId]
+      : (await getClients()).filter((client) => client.segment === target.segment).map((client) => client.id);
+  const { status, sent } = await sendNotification({
     id: data.id,
     businessId: business.id,
-    target,
+    clientIds,
     title,
     body,
   });
@@ -59,8 +65,11 @@ export async function createNotification(_: ActionState, formData: FormData): Pr
   }
   refresh();
   if (status === "failed") return { ok: false, message: "L'envoi a échoué. Le message est enregistré." };
+  if (status === "sent") return { ok: true, message: `Message envoyé à ${plural(sent, "client")}.` };
   return {
     ok: true,
-    message: status === "sent" ? "Message envoyé." : "Brouillon enregistré. Il n'est pas envoyé aux clients.",
+    message: isWalletEnabled()
+      ? "Brouillon enregistré : aucun de ces clients n'a encore la carte dans Google Wallet."
+      : "Brouillon enregistré. Il n'est pas envoyé aux clients.",
   };
 }

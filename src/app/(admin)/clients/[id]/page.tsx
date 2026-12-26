@@ -3,13 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
+import { QrCode } from "@/components/qr-code";
 import { PageHeader } from "@/components/page-header";
 import { StampDots } from "@/components/stamp-dots";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth";
+import { siteUrl } from "@/lib/env";
 import { formatBirthday, formatDate, formatDateTime } from "@/lib/format";
+import { formatPhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
-import { RenameDialog, ReplaceCardDialog } from "./client-dialogs";
+import { RenameDialog, ReplaceCardDialog, ShowCardDialog } from "./client-dialogs";
 
 export const metadata: Metadata = { title: "Fiche client" };
 
@@ -46,17 +49,28 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
         title={client.display_name}
         description={activeCard ? `Carte ${activeCard.code}` : "Aucune carte active"}
       >
-        {isOwner && (
-          <div className="flex flex-wrap gap-2">
-            <RenameDialog
-              clientId={client.id}
-              displayName={client.display_name}
-              firstName={client.first_name}
-              birthday={client.birthday}
-            />
-            <ReplaceCardDialog clientId={client.id} displayName={client.display_name} />
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {isOwner && (
+            <>
+              <RenameDialog
+                clientId={client.id}
+                displayName={client.display_name}
+                firstName={client.first_name}
+                birthday={client.birthday}
+              />
+              <ReplaceCardDialog clientId={client.id} displayName={client.display_name} />
+            </>
+          )}
+          {activeCard && (
+            <ShowCardDialog>
+              <QrCode
+                value={`${siteUrl()}/c/${activeCard.code}`}
+                label={`Carte de ${client.display_name}`}
+                className="mx-auto w-full max-w-64"
+              />
+            </ShowCardDialog>
+          )}
+        </div>
       </PageHeader>
 
       <Card>
@@ -83,10 +97,12 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
         </CardContent>
       </Card>
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
           ["Cafés au total", client.total_visits],
           ["Récompenses", client.rewards_redeemed],
+          ["Téléphone", client.phone ? formatPhone(client.phone) : "Non renseigné"],
+          ["Google Wallet", client.wallet_object_id ? "Carte créée" : "Pas encore"],
           ["Client depuis", formatDate(client.created_at)],
           ["Anniversaire", client.birthday ? formatBirthday(client.birthday) : "Non renseigné"],
         ].map(([label, value]) => (

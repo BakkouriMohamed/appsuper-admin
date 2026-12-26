@@ -2,8 +2,9 @@
 
 Site du gérant pour la carte de fidélité des cafés. Premier café : CHAMSS COFFEE.
 
-- Chaque carte NFC contient un lien `https://<site>/c/<code>`, par exemple `/c/CHS-0001-K7Q2`.
-- Le premier scan crée « Client 1 », « Client 2 »… Le gérant peut donner un prénom plus tard.
+- Chaque carte a un lien `https://<site>/c/<code>`, par exemple `/c/CHS-0001-K7Q2`.
+- La plaque du comptoir (NFC et QR code) ouvre `https://<site>/rejoindre/<café>` : le client écrit son prénom et son téléphone, sa carte est créée, puis il peut l'ajouter à Google Wallet.
+- Les cartes NFC individuelles restent possibles. Le premier scan crée « Client 1 », « Client 2 »… Le gérant peut donner un prénom plus tard.
 - Le staff connecté qui scanne une carte voit le bouton « +1 café ». Les autres voient seulement la carte.
 
 Next.js, TypeScript, Tailwind CSS, shadcn/ui, Supabase (Postgres et Auth), Vercel.
@@ -31,12 +32,14 @@ Compte de test, en local seulement : `owner@chamss.test` / `chamss-local-2026`.
 
 ## Variables d'environnement
 
-| Variable                        | En local (`npx supabase status`) | En ligne                                                            |
-| ------------------------------- | -------------------------------- | ------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | `API_URL`                        | URL du projet Supabase                                              |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `PUBLISHABLE_KEY`                | Clé `publishable` (ou `anon`)                                       |
-| `SUPABASE_SERVICE_ROLE_KEY`     | `SECRET_KEY`                     | Clé `secret` (ou `service_role`). **Ne jamais la publier.**         |
-| `NEXT_PUBLIC_SITE_URL`          | `http://localhost:3000`          | Adresse du site, sans `/` à la fin. Elle est écrite sur les cartes. |
+| Variable                        | En local (`npx supabase status`) | En ligne                                                                |
+| ------------------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | `API_URL`                        | URL du projet Supabase                                                  |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `PUBLISHABLE_KEY`                | Clé `publishable` (ou `anon`)                                           |
+| `SUPABASE_SERVICE_ROLE_KEY`     | `SECRET_KEY`                     | Clé `secret` (ou `service_role`). **Ne jamais la publier.**             |
+| `NEXT_PUBLIC_SITE_URL`          | `http://localhost:3000`          | Adresse du site, sans `/` à la fin. Elle est écrite sur les cartes.     |
+| `GOOGLE_WALLET_ISSUER_ID`       | facultatif                       | Numéro d'émetteur Google Wallet (voir plus bas)                         |
+| `GOOGLE_WALLET_CREDENTIALS`     | facultatif                       | Contenu du fichier JSON du compte de service. **Ne jamais le publier.** |
 
 `.env.local` n'est jamais envoyé sur GitHub.
 
@@ -58,7 +61,24 @@ N'exécute pas `supabase/seed.sql` en ligne : son mot de passe est public.
 
 **Choisis l'adresse définitive avant d'écrire les cartes NFC** : si elle change, il faut réécrire toutes les cartes.
 
-## Préparer les cartes NFC
+## Activer Google Wallet
+
+Sans ces réglages, tout marche avec la carte web : seul le bouton « Ajouter à Google Wallet » est caché.
+
+1. Crée un compte émetteur sur la [console Google Pay & Wallet](https://pay.google.com/business/console), puis ouvre **Google Wallet API** et note l'**Issuer ID**.
+2. Dans [Google Cloud](https://console.cloud.google.com), crée un projet, active **Google Wallet API**, puis crée un **compte de service** et une **clé JSON**.
+3. Dans la console Google Pay & Wallet > **Utilisateurs**, invite l'email du compte de service avec le rôle Développeur.
+4. Dans Vercel, ajoute `GOOGLE_WALLET_ISSUER_ID` et `GOOGLE_WALLET_CREDENTIALS` (tout le contenu du fichier JSON), puis redéploie.
+5. Au début, le compte est en mode démo : ajoute ton adresse Gmail dans les comptes de test pour essayer.
+6. Quand tout marche, demande l'**accès à la publication** dans la même console. Avant l'accord de Google, seuls les comptes de test peuvent ajouter la carte.
+
+iPhone : Apple Wallet demande un compte développeur Apple payant et n'est pas fait. Les clients iPhone utilisent la carte web.
+
+## Préparer la plaque du comptoir
+
+Page **Cartes** : copie le lien, écris-le sur la plaque avec NFC Tools, et imprime le QR code pour les téléphones sans NFC.
+
+## Préparer les cartes NFC individuelles
 
 1. Page **Cartes** : génère un lot, puis exporte le CSV.
 2. Avec l'app NFC Tools : Écrire > Ajouter un enregistrement > URL, colle un lien, approche une carte.
@@ -69,7 +89,8 @@ N'exécute pas `supabase/seed.sql` en ligne : son mot de passe est public.
 - Seuils des groupes (Fidèles, À relancer…) : `src/config/segments.ts`
 - Couleurs de la carte par café : `src/config/themes.ts`
 - Règles des cafés et des récompenses : `supabase/migrations/20261223190200_functions.sql` (en créant une nouvelle migration)
-- Envoi des notifications (phase 2, Google Wallet) : `src/lib/wallet/index.ts`
+- Contenu de la carte Google Wallet : `src/lib/wallet/pass.ts`
+- Formulaire d'inscription : `src/app/rejoindre/[slug]`
 
 ## Site admincomptoir (super-admin)
 

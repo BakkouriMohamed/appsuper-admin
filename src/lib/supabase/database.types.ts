@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"cards": {
                   Row: {
-                    "business_id": string,"client_id": string | null,"code": string,"created_at": string,"status": string
+                    "business_id": string,"client_id": string | null,"code": string,"created_at": string,"origin": string,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"client_id"?: string | null,"code": string,"created_at"?: string,"status"?: string
+                    "business_id": string,"client_id"?: string | null,"code": string,"created_at"?: string,"origin"?: string,"status"?: string
                   }
                   Update: {
-                    "business_id"?: string,"client_id"?: string | null,"code"?: string,"created_at"?: string,"status"?: string
+                    "business_id"?: string,"client_id"?: string | null,"code"?: string,"created_at"?: string,"origin"?: string,"status"?: string
                   }
                   Relationships: [
                     {
@@ -65,14 +65,14 @@ isOneToOne: false
                   ]
                 },"clients": {
                   Row: {
-                    "birthday": string | null,"business_id": string,"created_at": string,"display_name": string,"first_name": string | null,"id": string,"last_visit_at": string | null,"number": number,"rewards_redeemed": number,"stamps": number,"total_visits": number,"wallet_object_id": string | null
+                    "birthday": string | null,"business_id": string,"consent_at": string | null,"created_at": string,"display_name": string,"first_name": string | null,"id": string,"last_visit_at": string | null,"number": number,"phone": string | null,"rewards_redeemed": number,"stamps": number,"total_visits": number,"wallet_object_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "birthday"?: string | null,"business_id": string,"created_at"?: string,"display_name"?: never,"first_name"?: string | null,"id"?: string,"last_visit_at"?: string | null,"number": number,"rewards_redeemed"?: number,"stamps"?: number,"total_visits"?: number,"wallet_object_id"?: string | null
+                    "birthday"?: string | null,"business_id": string,"consent_at"?: string | null,"created_at"?: string,"display_name"?: never,"first_name"?: string | null,"id"?: string,"last_visit_at"?: string | null,"number": number,"phone"?: string | null,"rewards_redeemed"?: number,"stamps"?: number,"total_visits"?: number,"wallet_object_id"?: string | null
                   }
                   Update: {
-                    "birthday"?: string | null,"business_id"?: string,"created_at"?: string,"display_name"?: never,"first_name"?: string | null,"id"?: string,"last_visit_at"?: string | null,"number"?: number,"rewards_redeemed"?: number,"stamps"?: number,"total_visits"?: number,"wallet_object_id"?: string | null
+                    "birthday"?: string | null,"business_id"?: string,"consent_at"?: string | null,"created_at"?: string,"display_name"?: never,"first_name"?: string | null,"id"?: string,"last_visit_at"?: string | null,"number"?: number,"phone"?: string | null,"rewards_redeemed"?: number,"stamps"?: number,"total_visits"?: number,"wallet_object_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -185,7 +185,7 @@ isOneToOne: false
                            },
 "client_overview":
 { Args: { "p_window_days": number }; Returns: {
-              "card_code": string,"created_at": string,"display_name": string,"first_name": string,"id": string,"last_visit_at": string,"number": number,"recent_visits": number,"stamps": number,"total_visits": number
+              "card_code": string,"created_at": string,"display_name": string,"first_name": string,"id": string,"last_visit_at": string,"number": number,"phone": string,"recent_visits": number,"stamps": number,"total_visits": number
             }[]
                            },
 "create_business":
@@ -220,6 +220,9 @@ isOneToOne: false
                            },
 "redeem_reward":
 { Args: { "p_card_code"?: string,"p_client_id": string }; Returns: Json
+                           },
+"register_client":
+{ Args: { "p_first_name": string,"p_phone": string,"p_slug": string }; Returns: Json
                            },
 "rename_client":
 { Args: { "p_birthday"?: string,"p_client_id": string,"p_first_name": string }; Returns: Json

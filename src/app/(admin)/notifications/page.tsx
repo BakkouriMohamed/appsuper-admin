@@ -8,6 +8,7 @@ import { getClients } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { countBySegment } from "@/lib/segments";
 import { createClient } from "@/lib/supabase/server";
+import { isWalletEnabled } from "@/lib/wallet";
 import { NotificationForm } from "./notification-form";
 
 export const metadata: Metadata = { title: "Messages" };
@@ -27,6 +28,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/no
       .limit(50),
   ]);
   if (error) throw error;
+  const walletEnabled = isWalletEnabled();
   const counts = countBySegment(clients);
   const defaultTarget = `segment:${isSegment(groupe) ? groupe : SEGMENT_KEYS[0]}`;
 
@@ -34,13 +36,15 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/no
     <>
       <PageHeader title="Messages" description="Pour les cartes Google Wallet de tes clients." />
       <p className="rounded-xl bg-[#E6EEF8] p-4 text-sm text-[#1E4E8C]">
-        L&apos;envoi n&apos;est pas encore branché : tes messages sont gardés en brouillon jusqu&apos;à la
-        connexion à Google Wallet.
+        {walletEnabled
+          ? "Le message arrive en notification chez les clients qui ont la carte dans Google Wallet. Google limite à 3 notifications par carte et par jour, cafés ajoutés compris."
+          : "L'envoi n'est pas encore branché : tes messages sont gardés en brouillon jusqu'à la connexion à Google Wallet."}
       </p>
 
       <Card>
         <CardContent>
           <NotificationForm
+            canSend={walletEnabled}
             key={defaultTarget}
             defaultTarget={defaultTarget}
             segments={SEGMENT_KEYS.map((key) => ({

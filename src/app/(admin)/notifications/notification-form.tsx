@@ -11,10 +11,12 @@ import { createNotification } from "./actions";
 type Option = { value: string; label: string };
 
 export function NotificationForm({
+  canSend,
   segments,
   clients,
   defaultTarget,
 }: {
+  canSend: boolean;
   segments: Option[];
   clients: Option[];
   defaultTarget: string;
@@ -58,7 +60,13 @@ export function NotificationForm({
       </div>
       <FormMessage state={state} />
       <Button type="submit" disabled={pending}>
-        {pending ? "Enregistrement…" : "Enregistrer le brouillon"}
+        {canSend
+          ? pending
+            ? "Envoi…"
+            : "Envoyer"
+          : pending
+            ? "Enregistrement…"
+            : "Enregistrer le brouillon"}
       </Button>
     </form>
   );

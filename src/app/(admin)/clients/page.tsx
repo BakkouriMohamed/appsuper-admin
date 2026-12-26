@@ -9,6 +9,7 @@ import { isSegment, SEGMENT_KEYS, SEGMENTS } from "@/config/segments";
 import { requireStaff } from "@/lib/auth";
 import { getClients } from "@/lib/data";
 import { formatDate, plural } from "@/lib/format";
+import { formatPhone } from "@/lib/phone";
 import { countBySegment } from "@/lib/segments";
 import { cn } from "@/lib/utils";
 
@@ -29,9 +30,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
     (client) =>
       (!segment || client.segment === segment) &&
       (!needle ||
-        normalize(`${client.display_name} client ${client.number} ${client.card_code ?? ""}`).includes(
-          needle,
-        )),
+        normalize(
+          `${client.display_name} client ${client.number} ${client.card_code ?? ""} ${client.phone ? `${client.phone} ${formatPhone(client.phone)} ${formatPhone(client.phone).replaceAll(" ", "")}` : ""}`,
+        ).includes(needle)),
   );
 
   const filterHref = (key: string | null) => {
@@ -57,7 +58,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
           name="q"
           defaultValue={query}
           aria-label="Chercher un client"
-          placeholder="Prénom, Client 12, CHS-0012…"
+          placeholder="Prénom, téléphone, CHS-0012…"
           className="bg-card"
         />
         <Button type="submit">Chercher</Button>
@@ -85,7 +86,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
       {clients.length === 0 ? (
         <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
           {all.length === 0
-            ? "Aucun client pour le moment. Le premier scan d'une carte crée « Client 1 »."
+            ? "Aucun client pour le moment. Les clients s'inscrivent avec la plaque du comptoir (page Cartes)."
             : "Aucun client ne correspond à cette recherche."}
         </p>
       ) : (

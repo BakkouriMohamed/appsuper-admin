@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Pencil } from "lucide-react";
+import { CreditCard, Pencil, QrCode } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
@@ -141,5 +141,27 @@ export function ReplaceCardDialog({ clientId, displayName }: { clientId: string;
         required
       />
     </FormDialog>
+  );
+}
+
+/** Pour un client qui a changé de téléphone ou effacé sa carte. */
+export function ShowCardDialog({ children }: { children: React.ReactNode }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <QrCode aria-hidden /> Montrer la carte
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Retrouver sa carte</DialogTitle>
+          <DialogDescription>
+            Le client scanne ce code avec son téléphone : sa carte s&apos;ouvre avec tous ses cafés.
+          </DialogDescription>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
   );
 }

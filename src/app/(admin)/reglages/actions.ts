@@ -1,11 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { GENERIC_ERROR, type ActionState } from "@/lib/action-result";
 import { requireOwner } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { syncBusinessCards } from "@/lib/wallet";
 
 const settingsSchema = z.object({
   name: z.string().trim().min(1, "Écris le nom du café.").max(80, "Le nom est trop long."),
@@ -29,6 +31,7 @@ export async function updateSettings(_: ActionState, formData: FormData): Promis
   const supabase = await createClient();
   const { error } = await supabase.from("businesses").update(parsed.data).eq("id", business.id);
   if (error) return { ok: false, message: GENERIC_ERROR };
+  after(() => syncBusinessCards(business.id));
   refresh();
   return { ok: true, message: "Réglages enregistrés." };
 }

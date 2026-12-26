@@ -27,12 +27,14 @@ export async function getClients() {
   return rows.map((row) => ({ ...row, segment: getSegment(row) }));
 }
 
+/** Cartes physiques. Celles créées par le formulaire d'inscription n'ont rien à écrire en NFC. */
 export async function getCards() {
   const supabase = await createClient();
   return fetchAll((from, to) =>
     supabase
       .from("cards")
       .select("code, status, client:clients(id, display_name)")
+      .eq("origin", "nfc")
       .order("code")
       .range(from, to),
   );

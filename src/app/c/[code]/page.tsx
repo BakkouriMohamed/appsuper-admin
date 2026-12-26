@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { GoogleWalletButton } from "@/components/google-wallet-button";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
+import { QrCode } from "@/components/qr-code";
 import { StampDots } from "@/components/stamp-dots";
 import { getCardTheme } from "@/config/themes";
 import { getStaff } from "@/lib/auth";
+import { siteUrl } from "@/lib/env";
 import { plural } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isWalletEnabled } from "@/lib/wallet";
+import { publicCode } from "@/lib/wallet/pass";
 
 export const metadata: Metadata = { title: { absolute: "Ma carte de fidélité" } };
 
@@ -38,9 +44,16 @@ async function openCard(code: string): Promise<OpenedCard> {
   return data as OpenedCard;
 }
 
-export default async function CardPage({ params }: PageProps<"/c/[code]">) {
+export default async function CardPage({ params, searchParams }: PageProps<"/c/[code]">) {
   const { code } = await params;
-  const [card, staff] = await Promise.all([openCard(decodeURIComponent(code)), getStaff()]);
+  const [card, staff, { wallet }, requestHeaders] = await Promise.all([
+    openCard(decodeURIComponent(code)),
+    getStaff(),
+    searchParams,
+    headers(),
+  ]);
+  // Google Wallet n'existe pas sur iPhone pour ce type de carte : la page web sert de carte.
+  const isIphone = /iPhone|iPad|iPod/.test(requestHeaders.get("user-agent") ?? "");
 
   if (!card.ok) {
     return (
@@ -85,7 +98,7 @@ export default async function CardPage({ params }: PageProps<"/c/[code]">) {
                 {card.stamps} / {card.stamps_required}
               </p>
             </div>
-            <p className="text-sm opacity-80">{card.code.split("-").slice(0, 2).join("-")}</p>
+            <p className="text-sm opacity-80">{publicCode(card.code)}</p>
           </div>
           <p
             className="rounded-xl px-4 py-3 text-center font-semibold"
@@ -114,10 +127,30 @@ export default async function CardPage({ params }: PageProps<"/c/[code]">) {
           </>
         ) : (
           <>
-            <p className="text-center text-sm text-muted-foreground">
-              Présente cette carte au comptoir à chaque café.
-            </p>
-            {/* Phase 2 : bouton « Ajouter à Google Wallet ». */}
+            {isWalletEnabled() && !isIphone && (
+              <div className="grid gap-2">
+                <GoogleWalletButton code={card.code} />
+                {wallet === "erreur" && (
+                  <p role="alert" className="text-center text-sm text-[#8A440A]">
+                    L&apos;ajout à Google Wallet n&apos;a pas marché. Réessaie, ou utilise cette page au
+                    comptoir.
+                  </p>
+                )}
+              </div>
+            )}
+            <section className="grid justify-items-center gap-3 rounded-3xl bg-white p-5 text-center">
+              <QrCode
+                value={`${siteUrl()}/c/${card.code}`}
+                label="QR code de ta carte"
+                className="w-full max-w-52"
+              />
+              <p className="font-semibold text-balance">Montre ce code au comptoir à chaque café.</p>
+              {isIphone && (
+                <p className="text-sm text-muted-foreground">
+                  Pour garder ta carte : touche Partager, puis «&nbsp;Sur l&apos;écran d&apos;accueil&nbsp;».
+                </p>
+              )}
+            </section>
             <Link
               href={`/login?next=${encodeURIComponent(`/c/${card.code}`)}`}
               className="py-3 text-center text-xs text-muted-foreground underline underline-offset-4"
