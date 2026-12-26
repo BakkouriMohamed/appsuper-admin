@@ -1,7 +1,7 @@
 /** Décor de la page de connexion : un comptoir de café, une arche et la médina. */
 export function CounterScene({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden className={className}>
+    <svg viewBox="0 -70 1600 850" preserveAspectRatio="xMidYMax slice" aria-hidden className={className}>
       <defs>
         <pattern id="zellige" width="100" height="100" patternUnits="userSpaceOnUse">
           <path
@@ -11,26 +11,13 @@ export function CounterScene({ className }: { className?: string }) {
             strokeWidth="2"
           />
         </pattern>
-        <pattern id="comptoir" width="72" height="72" y="740" patternUnits="userSpaceOnUse">
-          <path
-            d="M36.0 3.0L45.7 12.7L59.3 12.7L59.3 26.3L69.0 36.0L59.3 45.7L59.3 59.3L45.7 59.3L36.0 69.0L26.3 59.3L12.7 59.3L12.7 45.7L3.0 36.0L12.7 26.3L12.7 12.7L26.3 12.7Z"
-            fill="#1F6650"
-          />
-          <path
-            d="M36.0 21.0L40.4 25.4L46.6 25.4L46.6 31.6L51.0 36.0L46.6 40.4L46.6 46.6L40.4 46.6L36.0 51.0L31.6 46.6L25.4 46.6L25.4 40.4L21.0 36.0L25.4 31.6L25.4 25.4L31.6 25.4Z"
-            fill="#F2B33D"
-          />
-          <path
-            d="M0 -9L9 0L0 9L-9 0ZM72 -9L81 0L72 9L63 0ZM0 63L9 72L0 81L-9 72ZM72 63L81 72L72 81L63 72Z"
-            fill="#FBF3E4"
-          />
-        </pattern>
+
         <clipPath id="arche">
           <path d="M420 690V430C380 170 600 90 800 90C1000 90 1220 170 1180 430V690Z" />
         </clipPath>
       </defs>
-      <rect width="1600" height="900" fill="#1F6650" />
-      <rect width="1600" height="900" fill="url(#zellige)" />
+      <rect y="-100" width="1600" height="1000" fill="#1F6650" />
+      <rect y="-100" width="1600" height="1000" fill="url(#zellige)" />
       <path
         d="M420 690V430C380 170 600 90 800 90C1000 90 1220 170 1180 430V690"
         fill="none"
@@ -66,14 +53,7 @@ export function CounterScene({ className }: { className?: string }) {
         <rect x="1112" y="640" width="11" height="17" fill="#F2B33D" rx="5" />
         <rect x="1132" y="640" width="11" height="17" fill="#F2B33D" rx="5" />
       </g>
-      <g transform="translate(190 -68)">
-        {" "}
-        <rect x="608.5" y={-300} width="3" height="506" fill="#174E3E" />
-        <rect x="602" y="202" width="16" height="12" fill="#174E3E" rx="3" />
-        <path d="M568 254A42 42 0 0 1 652 254Z" fill="#2B7A62" />
-        <path d="M618 213A42 42 0 0 1 652 254H632Q634 230 618 213Z" fill="#174E3E" />
-        <path d="M597 254A13 13 0 0 0 623 254Z" fill="#F2B33D" />
-      </g>
+
       <g transform="translate(-480 -26)">
         {" "}
         <rect x="608.5" y={-300} width="3" height="506" fill="#174E3E" />
@@ -237,8 +217,6 @@ export function CounterScene({ className }: { className?: string }) {
       <rect x="0" y="690" width="1600" height="26" fill="#FBF3E4" />
       <rect x="0" y="716" width="1600" height="8" fill="#E9DCC1" />
       <rect x="0" y="724" width="1600" height="176" fill="#174E3E" />
-      <rect x="0" y="740" width="1600" height="144" fill="url(#comptoir)" />
-      <rect x="0" y="884" width="1600" height="16" fill="#F2B33D" />
     </svg>
   );
 }
