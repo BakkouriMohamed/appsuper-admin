@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, Gift, ScanLine, TriangleAlert } from "lucide-react";
+import { Gift, ScanLine, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import QrScanner from "qr-scanner";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { redeemReward } from "@/app/loyalty-actions";
-import { StampDots } from "@/components/stamp-dots";
+import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
 import { Button } from "@/components/ui/button";
 import { GENERIC_ERROR } from "@/lib/action-result";
 import { scanCard, type ScanResult } from "./actions";
@@ -38,38 +38,38 @@ export function CardScanner() {
   const { ok, message, card } = result;
   const rewardReady = card && card.stamps >= card.required;
   return (
-    <section className="mx-auto grid w-full max-w-md gap-5 rounded-3xl border bg-card p-6 text-center">
+    <section className="mx-auto grid w-full max-w-md gap-5 rounded-panel bg-card p-6 text-center">
       <div role="status" className="grid justify-items-center gap-3">
-        <span
-          className={`flex size-20 items-center justify-center rounded-full ${ok ? "bg-primary text-white" : "bg-[#FBEEDD] text-[#8A440A]"}`}
-        >
-          {ok ? <Check className="size-10" aria-hidden /> : <TriangleAlert className="size-10" aria-hidden />}
-        </span>
-        {card && <p className="font-heading text-2xl font-bold">{card.name}</p>}
-        <p className={ok ? "text-lg font-semibold text-primary" : "font-medium text-[#8A440A]"}>{message}</p>
+        {!ok && (
+          <TriangleAlert className="size-16 rounded-full bg-[#FCEBC8] p-4 text-[#6B4300]" aria-hidden />
+        )}
+        {card && <p className="font-heading text-4xl leading-none">{card.name}</p>}
+        <p className={ok ? "text-lg font-medium text-primary" : "font-medium text-[#6B4300]"}>{message}</p>
       </div>
       {card && (
-        <div className="grid justify-items-center gap-3">
-          <p className="font-heading text-4xl font-bold">
-            {card.stamps} / {card.required}
-          </p>
-          <StampDots stamps={card.stamps} required={card.required} color="#1F6650" onColor="#FFFFFF" />
-        </div>
+        <LoyaltyStar
+          stamps={card.stamps}
+          required={card.required}
+          justAdded={ok && card.stamps > 0}
+          className="mx-auto w-full max-w-64"
+        >
+          <StarCount stamps={card.stamps} required={card.required} />
+        </LoyaltyStar>
       )}
       {card && rewardReady && (
         <Button
           onClick={() => handleRedeem(card)}
           disabled={pending}
-          className="h-auto min-h-16 bg-brand-yellow text-base font-bold whitespace-normal text-foreground hover:bg-[#E5A52E]"
+          className="h-auto min-h-16 bg-brand-yellow text-lg whitespace-normal text-foreground hover:bg-[#FFC75C]"
         >
           <Gift className="size-6" aria-hidden /> Donner la récompense : {card.reward}
         </Button>
       )}
-      <Button onClick={() => setResult(null)} disabled={pending} className="h-16 text-lg font-bold">
+      <Button onClick={() => setResult(null)} disabled={pending} className="h-16 text-lg">
         <ScanLine className="size-6" aria-hidden /> Client suivant
       </Button>
       {card && (
-        <Link href={`/clients/${card.clientId}`} className="py-2 text-sm underline underline-offset-4">
+        <Link href={`/clients/${card.clientId}`} className="py-2 underline underline-offset-4">
           Voir la fiche
         </Link>
       )}
@@ -109,16 +109,16 @@ function Camera({ onScan, checking }: { onScan: (text: string) => void; checking
 
   return (
     <section className="mx-auto grid w-full max-w-md gap-4">
-      <div className="relative aspect-square overflow-hidden rounded-3xl bg-[#12382D]">
+      <div className="relative aspect-square overflow-hidden rounded-panel bg-foreground">
         <video ref={videoRef} muted playsInline className="size-full object-cover" />
         {!failed && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-[16%] rounded-3xl border-4 border-brand-yellow"
+            className="pointer-events-none absolute inset-[16%] rounded-panel border-4 border-brand-yellow"
           />
         )}
         {(failed || checking) && (
-          <div className="absolute inset-0 grid place-content-center gap-4 bg-[#12382D] p-6 text-center text-white">
+          <div className="absolute inset-0 grid place-content-center gap-4 bg-foreground p-6 text-center text-white">
             {checking ? (
               <p role="status" className="text-lg font-semibold">
                 Ajout du café…
@@ -137,7 +137,7 @@ function Camera({ onScan, checking }: { onScan: (text: string) => void; checking
           </div>
         )}
       </div>
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center text-muted-foreground">
         Le code ne passe pas ?{" "}
         <Link href="/clients" className="font-medium text-foreground underline underline-offset-4">
           Cherche le client par son prénom ou son numéro

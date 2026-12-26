@@ -1,7 +1,9 @@
-import { Coffee } from "lucide-react";
+import { Gift } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { LoyaltyStar } from "@/components/loyalty-star";
 import { getCardTheme } from "@/config/themes";
+import { plural } from "@/lib/format";
 import { getRememberedCard } from "@/lib/public-card";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { joinCafe } from "./actions";
@@ -36,25 +38,33 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
   const theme = getCardTheme(slug);
   return (
     <main className="flex min-h-dvh flex-col" style={{ background: theme.card }}>
-      <header className="mx-auto grid w-full max-w-md gap-3 px-6 pt-10 pb-8 text-white">
-        <span
-          className="flex size-14 items-center justify-center rounded-full"
-          style={{ background: theme.accent, color: theme.onAccent }}
+      <header
+        className="mx-auto grid w-full max-w-md grid-cols-[1fr_auto] items-center gap-4 px-6 py-8 text-white"
+        style={{ "--star-gap": theme.card } as React.CSSProperties}
+      >
+        <div className="grid gap-3">
+          <h1 className="text-4xl leading-none text-balance">{business.name}</h1>
+          <p className="text-lg leading-snug text-balance">
+            {plural(business.stamps_required, "café acheté", "cafés achetés")} : {business.reward_label}
+          </p>
+        </div>
+        {/* L'étoile pleine : ce que le client va gagner. */}
+        <LoyaltyStar
+          stamps={business.stamps_required}
+          required={business.stamps_required}
+          colors={{ filled: theme.accent, empty: theme.accent, ready: theme.accent }}
+          className="w-32"
         >
-          <Coffee className="size-7" aria-hidden />
-        </span>
-        <h1 className="text-3xl font-bold text-balance">{business.name}</h1>
-        <p className="text-lg opacity-90">
-          {business.stamps_required} cafés achetés = {business.reward_label}
-        </p>
+          <Gift className="size-8" />
+        </LoyaltyStar>
       </header>
-      <section className="flex-1 rounded-t-3xl bg-background px-6 pt-8 pb-10">
+      <section className="flex-1 rounded-t-panel bg-card px-6 pt-8 pb-10">
         <div className="mx-auto grid max-w-md gap-6">
           {business.suspended_at ? (
             <p className="text-center">La carte de fidélité de {business.name} est en pause.</p>
           ) : (
             <>
-              <h2 className="text-xl font-bold">Crée ta carte de fidélité</h2>
+              <h2 className="text-3xl leading-none">Crée ta carte de fidélité</h2>
               <JoinForm
                 cafe={business.name}
                 action={joinCafe.bind(null, slug)}

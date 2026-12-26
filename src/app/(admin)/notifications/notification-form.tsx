@@ -23,14 +23,14 @@ export function NotificationForm({
 }) {
   const [state, action, pending] = useActionState(createNotification, null);
   return (
-    <form action={action} className="grid gap-4">
+    <form action={action} className="grid max-w-2xl gap-4">
       <div className="grid gap-2">
         <Label htmlFor="target">Pour qui ?</Label>
         <select
           id="target"
           name="target"
           defaultValue={defaultTarget}
-          className="h-11 w-full rounded-md border border-input bg-transparent px-3 text-base md:text-sm"
+          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base"
         >
           <optgroup label="Groupes">
             {segments.map((option) => (

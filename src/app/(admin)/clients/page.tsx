@@ -1,6 +1,8 @@
+import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
+import { LoyaltyStar } from "@/components/loyalty-star";
 import { PageHeader } from "@/components/page-header";
 import { SegmentBadge } from "@/components/segment-badge";
 import { Button } from "@/components/ui/button";
@@ -59,12 +61,14 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
           defaultValue={query}
           aria-label="Chercher un client"
           placeholder="Prénom, téléphone, CHS-0012…"
-          className="bg-card"
+          className="h-12"
         />
-        <Button type="submit">Chercher</Button>
+        <Button type="submit" size="lg" aria-label="Chercher">
+          <Search aria-hidden /> <span className="max-sm:hidden">Chercher</span>
+        </Button>
       </Form>
 
-      <nav aria-label="Filtrer par groupe" className="flex flex-wrap gap-2">
+      <nav aria-label="Filtrer par groupe" className="-mx-1 flex flex-wrap gap-1">
         {filters.map((filter) => {
           const active = filter.key === segment;
           return (
@@ -73,38 +77,44 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
               href={filterHref(filter.key)}
               aria-current={active ? "true" : undefined}
               className={cn(
-                "flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold",
-                active ? "bg-foreground text-background" : "bg-card",
+                "flex min-h-11 items-center gap-2 rounded-lg px-3.5",
+                active ? "bg-primary font-medium text-primary-foreground" : "hover:bg-card",
               )}
             >
-              {filter.label} · {filter.count}
+              {filter.label}
+              <span className={active ? "opacity-80" : "text-muted-foreground"}>{filter.count}</span>
             </Link>
           );
         })}
       </nav>
 
       {clients.length === 0 ? (
-        <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-panel bg-card p-8 text-center text-muted-foreground">
           {all.length === 0
             ? "Aucun client pour le moment. Les clients s'inscrivent avec la plaque du comptoir (page Cartes)."
             : "Aucun client ne correspond à cette recherche."}
         </p>
       ) : (
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+        <ul className="divide-y overflow-hidden rounded-panel bg-card">
           {clients.map((client) => (
             <li key={client.id}>
-              <Link href={`/clients/${client.id}`} className="flex items-center gap-3 p-4 hover:bg-muted">
+              <Link
+                href={`/clients/${client.id}`}
+                className="flex items-center gap-4 px-4 py-3 hover:bg-muted sm:px-6"
+              >
+                <LoyaltyStar stamps={client.stamps} required={business.stamps_required} className="w-13" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{client.display_name}</p>
+                  <p className="truncate text-lg font-medium">{client.display_name}</p>
                   <p className="text-sm text-muted-foreground">
                     {client.last_visit_at
                       ? `Venu le ${formatDate(client.last_visit_at)}`
                       : "Pas encore de café"}
                   </p>
                 </div>
-                <SegmentBadge segment={client.segment} />
-                <span className="w-12 text-right font-heading font-bold">
-                  {client.stamps}/{business.stamps_required}
+                <SegmentBadge segment={client.segment} className="w-28 text-sm max-sm:hidden" />
+                <span className="w-16 text-right">
+                  <span className="font-heading text-3xl leading-none">{client.stamps}</span>
+                  <span className="text-sm text-muted-foreground"> sur {business.stamps_required}</span>
                 </span>
               </Link>
             </li>

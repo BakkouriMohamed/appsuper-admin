@@ -32,7 +32,7 @@ export default async function CardsPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2 className="text-lg">Plaque du comptoir</h2>
+            <h2 className="text-2xl">Plaque du comptoir</h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="grid items-center gap-6 sm:grid-cols-[1fr_auto]">
@@ -58,14 +58,18 @@ export default async function CardsPage() {
               puis approche la plaque.
             </p>
           </div>
-          <QrCode value={joinUrl} label="QR code d'inscription" className="w-44 justify-self-center border" />
+          <div className="grid w-56 justify-items-center gap-3 justify-self-center rounded-panel bg-primary px-6 py-5 text-center text-brand-cream">
+            <p className="font-heading text-2xl leading-none text-balance">{business.name}</p>
+            <QrCode value={joinUrl} label="QR code d'inscription" className="w-full" />
+            <p className="text-sm">Approche ton téléphone</p>
+          </div>
         </CardContent>
       </Card>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold">Cartes NFC individuelles</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h2 className="text-2xl leading-none">Cartes NFC individuelles</h2>
+          <p className="mt-2 text-muted-foreground">
             Facultatif : une carte physique par client. {plural(cards.length, "carte")}, dont{" "}
             {plural(unassigned, "libre")}.
           </p>
@@ -92,7 +96,7 @@ export default async function CardsPage() {
       </Card>
 
       {cards.length > 0 && (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <div className="overflow-hidden rounded-panel bg-card">
           <Table>
             <TableHeader>
               <TableRow>

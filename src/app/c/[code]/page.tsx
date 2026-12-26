@@ -4,8 +4,8 @@ import Link from "next/link";
 import { GoogleWalletButton } from "@/components/google-wallet-button";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
 import { LiveRefresh } from "@/components/live-refresh";
+import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
 import { QrCode } from "@/components/qr-code";
-import { StampDots } from "@/components/stamp-dots";
 import { getCardTheme } from "@/config/themes";
 import { getStaff } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
@@ -59,7 +59,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   if (!card.ok) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
-        <h1 className="text-2xl font-bold">{REFUSED_TITLES[card.reason]}</h1>
+        <h1 className="text-4xl leading-none">{REFUSED_TITLES[card.reason]}</h1>
         <p className="max-w-xs text-muted-foreground">
           {card.reason === "unknown"
             ? "Ce lien ne correspond à aucune carte. Demande de l'aide au comptoir."
@@ -79,36 +79,27 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
     <main className="min-h-dvh p-4" style={{ background: theme.background }}>
       <div className="mx-auto grid max-w-md gap-5">
         <section
-          className="grid gap-5 rounded-3xl p-6 text-white shadow-lg"
-          style={{ background: theme.card }}
+          className="grid gap-4 rounded-panel p-6 text-center text-white"
+          style={{ background: theme.card, "--star-gap": theme.card } as React.CSSProperties}
         >
-          <div>
-            <p className="text-sm opacity-80">Carte de fidélité</p>
-            <h1 className="text-2xl font-bold">{card.business_name}</h1>
-          </div>
-          <StampDots
+          <h1 className="text-4xl leading-none text-balance">{card.business_name}</h1>
+          <LoyaltyStar
             stamps={card.stamps}
             required={card.stamps_required}
-            color={theme.accent}
-            onColor={theme.onAccent}
-          />
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="text-sm opacity-80">{card.display_name}</p>
-              <p className="font-heading text-3xl font-bold">
-                {card.stamps} / {card.stamps_required}
-              </p>
-            </div>
-            <p className="text-sm opacity-80">{publicCode(card.code)}</p>
-          </div>
-          <p
-            className="rounded-xl px-4 py-3 text-center font-semibold"
-            style={{ background: theme.accent, color: theme.onAccent }}
+            colors={{ filled: theme.accent, empty: "rgb(255 255 255 / 0.16)", ready: theme.accent }}
+            className="mx-auto w-full max-w-72"
           >
+            <StarCount stamps={card.stamps} required={card.stamps_required} />
+          </LoyaltyStar>
+          <p className="text-xl font-medium text-balance">
             {remaining === 0
               ? `Récompense prête : ${card.reward_label}`
               : `Encore ${plural(remaining, "café")} avant : ${card.reward_label}`}
           </p>
+          <div className="flex justify-between gap-4 text-sm opacity-85">
+            <p>{card.display_name}</p>
+            <p>{publicCode(card.code)}</p>
+          </div>
         </section>
 
         {isCafeStaff ? (
@@ -133,20 +124,20 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
               <div className="grid gap-2">
                 <GoogleWalletButton code={card.code} />
                 {wallet === "erreur" && (
-                  <p role="alert" className="text-center text-sm text-[#8A440A]">
+                  <p role="alert" className="text-center text-sm text-[#6B4300]">
                     L&apos;ajout à Google Wallet n&apos;a pas marché. Réessaie, ou utilise cette page au
                     comptoir.
                   </p>
                 )}
               </div>
             )}
-            <section className="grid justify-items-center gap-3 rounded-3xl bg-white p-5 text-center">
+            <section className="grid justify-items-center gap-3 rounded-panel bg-white p-5 text-center">
               <QrCode
                 value={`${siteUrl()}/c/${card.code}`}
                 label="QR code de ta carte"
                 className="w-full max-w-52"
               />
-              <p className="font-semibold text-balance">Montre ce code au comptoir à chaque café.</p>
+              <p className="font-medium text-balance">Montre ce code au comptoir à chaque café.</p>
               {isIphone && (
                 <p className="text-sm text-muted-foreground">
                   Pour garder ta carte : touche Partager, puis «&nbsp;Sur l&apos;écran d&apos;accueil&nbsp;».

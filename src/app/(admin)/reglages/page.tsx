@@ -18,42 +18,44 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Réglages" />
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2 className="text-lg">Café et récompense</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <SettingsForm business={business} />
-        </CardContent>
-      </Card>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2 className="text-2xl">Café et récompense</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SettingsForm business={business} />
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2 className="text-lg">Équipe</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-6">
-          <ul className="divide-y">
-            {team.map((member) => (
-              <li key={member.user_id} className="flex min-h-14 items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{member.email}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {member.role === "owner" ? "Gérant" : "Équipe"}
-                  </p>
-                </div>
-                {member.user_id !== userId && (
-                  <RemoveStaffButton userId={member.user_id} email={member.email} />
-                )}
-              </li>
-            ))}
-          </ul>
-          <AddStaffForm />
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2 className="text-2xl">Équipe</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-6">
+            <ul className="divide-y">
+              {team.map((member) => (
+                <li key={member.user_id} className="flex min-h-14 items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{member.email}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {member.role === "owner" ? "Gérant" : "Équipe"}
+                    </p>
+                  </div>
+                  {member.user_id !== userId && (
+                    <RemoveStaffButton userId={member.user_id} email={member.email} />
+                  )}
+                </li>
+              ))}
+            </ul>
+            <AddStaffForm />
+          </CardContent>
+        </Card>
+      </div>
     </>
   );
 }

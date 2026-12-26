@@ -14,22 +14,22 @@ export const SEGMENTS = {
   fideles: {
     label: "Fidèles",
     rule: `${SEGMENT_RULES.loyalMinVisits} visites ou plus en ${SEGMENT_RULES.loyalWindowDays} jours.`,
-    className: "bg-[#E3F1EC] text-primary",
+    swatch: "bg-primary",
   },
   relancer: {
     label: "À relancer",
     rule: `Pas venus depuis ${SEGMENT_RULES.inactiveAfterDays} jours.`,
-    className: "bg-[#FBEEDD] text-[#8A440A]",
+    swatch: "bg-brand-yellow",
   },
   rares: {
     label: "Rares",
     rule: "Viennent de temps en temps.",
-    className: "bg-muted text-muted-foreground",
+    swatch: "bg-[#9DB0A6]",
   },
   nouveaux: {
     label: "Nouveaux",
     rule: `Première carte il y a moins de ${SEGMENT_RULES.newWithinDays} jours.`,
-    className: "bg-[#E6EEF8] text-[#1E4E8C]",
+    swatch: "bg-brand-mint",
   },
 } as const;
 

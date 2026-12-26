@@ -33,12 +33,13 @@ export function LoyaltyButtons({
           <Button
             type="submit"
             disabled={pending}
-            className="h-auto min-h-28 w-full flex-col gap-1 rounded-2xl bg-brand-yellow text-2xl font-bold whitespace-normal text-foreground hover:bg-[#E5A52E]"
+            className="h-auto min-h-24 w-full flex-col gap-1 rounded-xl bg-brand-yellow font-heading text-3xl font-normal whitespace-normal text-foreground hover:bg-[#FFC75C]"
           >
             <span className="flex items-center gap-2">
-              <Gift className="size-7" aria-hidden /> Utiliser la récompense
+              <Gift className="size-7" aria-hidden />
+              <span className="pt-[0.15em] leading-none">Utiliser la récompense</span>
             </span>
-            <span className="text-base font-medium">{rewardLabel}</span>
+            <span className="font-sans text-base">{rewardLabel}</span>
           </Button>
         </form>
       ) : (
@@ -46,9 +47,10 @@ export function LoyaltyButtons({
           <Button
             type="submit"
             disabled={pending}
-            className="h-auto min-h-28 w-full rounded-2xl text-3xl font-bold"
+            className="h-auto min-h-24 w-full rounded-xl font-heading text-4xl font-normal"
           >
-            <Plus className="size-9" strokeWidth={3} aria-hidden />1 café
+            <Plus className="size-9" strokeWidth={3} aria-hidden />
+            <span className="pt-[0.15em] leading-none">1 café</span>
           </Button>
         </form>
       )}

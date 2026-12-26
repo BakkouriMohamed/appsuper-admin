@@ -74,7 +74,7 @@ export function AddStaffForm() {
           id="role"
           name="role"
           defaultValue="staff"
-          className="h-11 w-full rounded-md border border-input bg-transparent px-3 text-base md:text-sm"
+          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base"
         >
           <option value="staff">Équipe : cafés et récompenses</option>
           <option value="owner">Gérant : accès complet</option>
