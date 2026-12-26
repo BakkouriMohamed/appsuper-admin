@@ -45,7 +45,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
         <div className="grid gap-3">
           <h1 className="text-4xl leading-none text-balance">{business.name}</h1>
           <p className="text-lg leading-snug text-balance">
-            {plural(business.stamps_required, "café acheté", "cafés achetés")} : {business.reward_label}
+            {plural(business.stamps_required, "café acheté", "cafés achetés")}&nbsp;: {business.reward_label}
           </p>
         </div>
         {/* L'étoile pleine : ce que le client va gagner. */}
