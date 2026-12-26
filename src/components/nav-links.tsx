@@ -1,12 +1,13 @@
 "use client";
 
-import { Bell, CreditCard, LayoutDashboard, Settings, Users } from "lucide-react";
+import { Bell, CreditCard, LayoutDashboard, ScanLine, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "/dashboard", label: "Accueil", icon: LayoutDashboard, ownerOnly: false },
+  { href: "/scanner", label: "Scanner", icon: ScanLine, ownerOnly: false },
   { href: "/clients", label: "Clients", icon: Users, ownerOnly: false },
   { href: "/cartes", label: "Cartes", icon: CreditCard, ownerOnly: true },
   { href: "/notifications", label: "Messages", icon: Bell, ownerOnly: true },

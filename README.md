@@ -5,6 +5,7 @@ Site du gérant pour la carte de fidélité des cafés. Premier café : CHAMSS C
 - Chaque carte a un lien `https://<site>/c/<code>`, par exemple `/c/CHS-0001-K7Q2`.
 - La plaque du comptoir (NFC et QR code) ouvre `https://<site>/rejoindre/<café>` : le client écrit son prénom et son téléphone, sa carte est créée, puis il peut l'ajouter à Google Wallet.
 - Les cartes NFC individuelles restent possibles. Le premier scan crée « Client 1 », « Client 2 »… Le gérant peut donner un prénom plus tard.
+- Au comptoir, l'équipe ouvre la page **Scanner** : lire le QR code du client ajoute le café tout de suite.
 - Le staff connecté qui scanne une carte voit le bouton « +1 café ». Les autres voient seulement la carte.
 
 Next.js, TypeScript, Tailwind CSS, shadcn/ui, Supabase (Postgres et Auth), Vercel.

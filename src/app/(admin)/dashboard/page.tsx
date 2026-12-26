@@ -1,3 +1,4 @@
+import { ScanLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
@@ -28,7 +29,13 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Ton café aujourd'hui" description="Les visites et les groupes de clients." />
+      <PageHeader title="Ton café aujourd'hui" description="Les visites et les groupes de clients.">
+        <Button asChild size="lg">
+          <Link href="/scanner">
+            <ScanLine aria-hidden /> Scanner une carte
+          </Link>
+        </Button>
+      </PageHeader>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {figures.map((figure) => (

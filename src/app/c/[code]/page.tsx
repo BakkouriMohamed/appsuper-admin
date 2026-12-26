@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { GoogleWalletButton } from "@/components/google-wallet-button";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
+import { LiveRefresh } from "@/components/live-refresh";
 import { QrCode } from "@/components/qr-code";
 import { StampDots } from "@/components/stamp-dots";
 import { getCardTheme } from "@/config/themes";
@@ -127,6 +128,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
           </>
         ) : (
           <>
+            <LiveRefresh />
             {isWalletEnabled() && !isIphone && (
               <div className="grid gap-2">
                 <GoogleWalletButton code={card.code} />
