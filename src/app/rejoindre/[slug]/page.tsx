@@ -5,6 +5,7 @@ import { LoyaltyStar } from "@/components/loyalty-star";
 import { getCardTheme } from "@/config/themes";
 import { plural } from "@/lib/format";
 import { getRememberedCard } from "@/lib/public-card";
+import { getPushPublicKey } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { joinCafe } from "./actions";
 import { JoinForm } from "./join-form";
@@ -16,7 +17,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
   const { slug } = await params;
   const remembered = await getRememberedCard(slug);
   const admin = createAdminClient();
-  const [{ data: business, error }, card] = await Promise.all([
+  const [{ data: business, error }, card, pushKey] = await Promise.all([
     admin
       .from("businesses")
       .select("id, name, stamps_required, reward_label, suspended_at")
@@ -30,6 +31,10 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
           .eq("status", "active")
           .maybeSingle()
       : null,
+    getPushPublicKey().catch((error) => {
+      console.error(error);
+      return null;
+    }),
   ]);
   if (error) throw error;
   if (!business) notFound();
@@ -67,6 +72,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
               <h2 className="text-3xl leading-none">Crée ta carte de fidélité</h2>
               <JoinForm
                 cafe={business.name}
+                pushKey={pushKey}
                 action={joinCafe.bind(null, slug)}
                 colors={{ background: theme.accent, color: theme.onAccent }}
               />

@@ -1,10 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { GENERIC_ERROR, type ActionState } from "@/lib/action-result";
 import { normalizePhone } from "@/lib/phone";
 import { rememberCard } from "@/lib/public-card";
+import { saveSubscription, sendWelcome } from "@/lib/push";
+import { subscriptionSchema } from "@/lib/push/subscription";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const schema = z.object({
@@ -24,6 +27,26 @@ const REFUSED: Record<string, string> = {
   suspended: "La carte de fidélité de ce café est en pause.",
 };
 
+/** Le client a coché la case et autorisé les notifications. Une erreur ici ne bloque jamais l'inscription. */
+async function activateNotifications(code: string, json: FormDataEntryValue | null) {
+  if (typeof json !== "string") return;
+  try {
+    const subscription = subscriptionSchema.parse(JSON.parse(json));
+    const { data: card } = await createAdminClient()
+      .from("cards")
+      .select("client_id, business:businesses!inner(name)")
+      .eq("code", code)
+      .single()
+      .throwOnError();
+    const clientId = card.client_id;
+    if (!clientId) return;
+    await saveSubscription(clientId, subscription);
+    after(() => sendWelcome(clientId, card.business.name));
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 /** Formulaire public : crée le client et sa carte, puis ouvre la carte. */
 export async function joinCafe(slug: string, _: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = schema.safeParse(Object.fromEntries(formData));
@@ -38,6 +61,7 @@ export async function joinCafe(slug: string, _: ActionState, formData: FormData)
   const result = data as { ok: true; code: string } | { ok: false; reason: string };
   if (!result.ok) return { ok: false, message: REFUSED[result.reason] ?? GENERIC_ERROR };
 
+  await activateNotifications(result.code, formData.get("push"));
   await rememberCard(slug, result.code);
   redirect(`/c/${result.code}`);
 }

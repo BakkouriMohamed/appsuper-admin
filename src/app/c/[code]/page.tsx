@@ -179,7 +179,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
                 className="w-full max-w-52"
               />
               <p className="font-medium text-balance">Montre ce code au comptoir à chaque café.</p>
-              {isIphone && (
+              {isIphone && !pushKey && (
                 <p className="text-sm text-muted-foreground">
                   Pour garder ta carte : touche Partager, puis «&nbsp;Sur l&apos;écran d&apos;accueil&nbsp;».
                 </p>

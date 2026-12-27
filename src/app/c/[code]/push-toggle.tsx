@@ -1,27 +1,24 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, Share } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  getBrowserSubscription,
+  needsHomeScreen,
+  requestSubscription,
+  supportsPush,
+} from "@/lib/push/browser";
 import { getPushState, subscribeToPush, unsubscribeFromPush } from "./push-actions";
 
 type Status = "loading" | "unsupported" | "iphone" | "off" | "blocked" | "on";
 
-/** Le navigateur attend la clé en octets, pas en texte. */
-function toBytes(base64Url: string) {
-  const binary = atob(base64Url.replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-}
-
 async function readStatus(code: string): Promise<Status> {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    // Sur iPhone, les notifications marchent seulement depuis l'écran d'accueil.
-    return /iPhone|iPad|iPod/.test(navigator.userAgent) ? "iphone" : "unsupported";
-  }
+  if (needsHomeScreen()) return "iphone";
+  if (!supportsPush()) return "unsupported";
   if (Notification.permission === "denied") return "blocked";
   if (Notification.permission === "default") return "off";
-  const registration = await navigator.serviceWorker.getRegistration("/");
-  const subscription = await registration?.pushManager.getSubscription();
+  const subscription = await getBrowserSubscription();
   return subscription && (await getPushState(code, subscription.endpoint)) ? "on" : "off";
 }
 
@@ -54,30 +51,21 @@ export function PushToggle({ code, cafe, publicKey }: { code: string; cafe: stri
 
   const enable = () =>
     run(async () => {
-      // La demande d'autorisation doit suivre directement le clic.
-      const permission = await Notification.requestPermission();
-      if (permission === "denied") return "blocked";
-      if (permission !== "granted") return "off";
-      await navigator.serviceWorker.register("/sw.js");
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: toBytes(publicKey),
-      });
-      if (!(await subscribeToPush(code, subscription.toJSON()))) throw new Error("Abonnement refusé");
+      const subscription = await requestSubscription(publicKey);
+      if (!subscription) return Notification.permission === "denied" ? "blocked" : "off";
+      if (!(await subscribeToPush(code, subscription))) throw new Error("Abonnement refusé");
       return "on";
     });
 
   const disable = () =>
     run(async () => {
-      const registration = await navigator.serviceWorker.getRegistration("/");
-      const subscription = await registration?.pushManager.getSubscription();
+      const subscription = await getBrowserSubscription();
       // On garde l'abonnement du navigateur : il peut servir à la carte d'un autre café.
       if (subscription) await unsubscribeFromPush(code, subscription.endpoint);
       return "off";
     });
 
-  if (status === "loading" || status === "unsupported") return null;
+  if (status === "loading") return null;
 
   return (
     <section className="grid gap-3 rounded-panel bg-white p-5 text-center" aria-live="polite">
@@ -109,12 +97,23 @@ export function PushToggle({ code, cafe, publicKey }: { code: string; cafe: stri
           recharge la page.
         </p>
       )}
-      {status === "iphone" && (
+      {status === "unsupported" && (
         <p className="text-sm text-balance">
-          Pour recevoir les offres de {cafe} : touche Partager, puis «&nbsp;Sur l&apos;écran
-          d&apos;accueil&nbsp;». Ouvre ensuite ta carte depuis l&apos;écran d&apos;accueil et active les
-          notifications.
+          Pour recevoir les offres de {cafe} sur ton téléphone, ouvre cette carte dans Chrome.
         </p>
+      )}
+      {status === "iphone" && (
+        <>
+          <p className="font-medium text-balance">Reçois les offres de {cafe} sur ton iPhone.</p>
+          <ol className="grid list-decimal gap-2 pl-5 text-left text-sm">
+            <li>
+              Touche Partager <Share className="inline size-4 align-text-bottom" aria-hidden />, puis
+              «&nbsp;Sur l&apos;écran d&apos;accueil&nbsp;».
+            </li>
+            <li>Ouvre ta carte depuis l&apos;écran d&apos;accueil.</li>
+            <li>Touche «&nbsp;Activer les notifications&nbsp;», puis «&nbsp;Autoriser&nbsp;».</li>
+          </ol>
+        </>
       )}
       {failed && (
         <p role="alert" className="text-sm text-[#6B4300]">

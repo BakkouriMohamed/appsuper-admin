@@ -73,6 +73,14 @@ export async function removeSubscription(clientId: string, endpoint: string) {
     .throwOnError();
 }
 
+/** Première notification, juste après l'activation : le client voit que ça marche. */
+export const sendWelcome = (clientId: string, cafe: string) =>
+  sendPush([clientId], {
+    id: "bienvenue",
+    title: `Bienvenue chez ${cafe} !`,
+    body: "Ta carte de fidélité est prête. Tu recevras nos offres ici.",
+  });
+
 export type PushMessage = { id: string; title: string; body: string };
 
 /** Envoie la notification sur les appareils abonnés et renvoie les clients prévenus. */

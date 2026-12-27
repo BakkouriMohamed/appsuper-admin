@@ -1,21 +1,47 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import type { ActionState } from "@/lib/action-result";
+import { needsHomeScreen, requestSubscription, supportsPush } from "@/lib/push/browser";
+
+// Le client peut ignorer la demande du navigateur : sa carte est créée quand même.
+const PERMISSION_TIMEOUT_MS = 20_000;
+
+const canAsk = () => supportsPush() && Notification.permission !== "denied";
+const noSubscribe = () => () => {};
+
+async function addSubscription(formData: FormData, publicKey: string) {
+  try {
+    const subscription = await Promise.race([
+      requestSubscription(publicKey),
+      new Promise<null>((resolve) => setTimeout(resolve, PERMISSION_TIMEOUT_MS, null)),
+    ]);
+    if (subscription) formData.set("push", JSON.stringify(subscription));
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 export function JoinForm({
   cafe,
+  pushKey,
   action,
   colors,
 }: {
   cafe: string;
+  pushKey: string | null;
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   colors: { background: string; color: string };
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(async (previous: ActionState, formData: FormData) => {
+    if (pushKey && formData.get("notifications")) await addSubscription(formData, pushKey);
+    return action(previous, formData);
+  }, null);
+  const canSubscribe = useSyncExternalStore(noSubscribe, canAsk, () => false);
+  const isIphone = useSyncExternalStore(noSubscribe, needsHomeScreen, () => false);
   return (
     // React vide le formulaire après l'envoi : on garde la saisie pour corriger une erreur.
     <form action={formAction} onReset={(event) => event.preventDefault()} className="grid gap-5">
@@ -43,6 +69,20 @@ export function JoinForm({
           offres sur cette carte.
         </span>
       </label>
+      {pushKey && canSubscribe && (
+        <label className="flex min-h-11 items-start gap-3 text-sm">
+          <input type="checkbox" name="notifications" className="mt-0.5 size-5 shrink-0 accent-primary" />
+          <span>
+            J&apos;accepte de recevoir les offres de {cafe} en notification sur mon téléphone. Touche ensuite
+            «&nbsp;Autoriser&nbsp;».
+          </span>
+        </label>
+      )}
+      {pushKey && isIphone && (
+        <p className="text-sm text-muted-foreground">
+          Sur iPhone, tu actives les notifications juste après, depuis ta carte.
+        </p>
+      )}
       <FormMessage state={state} />
       <Button type="submit" size="lg" disabled={pending} className="h-13 text-base" style={colors}>
         {pending ? "Création…" : "Créer ma carte"}

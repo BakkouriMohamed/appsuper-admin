@@ -1,7 +1,7 @@
 "use server";
 
 import { endpointSchema, subscriptionSchema } from "@/lib/push/subscription";
-import { isSubscribed, removeSubscription, saveSubscription, sendPush } from "@/lib/push";
+import { isSubscribed, removeSubscription, saveSubscription, sendWelcome } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Le code secret de la carte sert de preuve : seul le client le connaît.
@@ -29,11 +29,7 @@ export async function subscribeToPush(code: string, subscription: unknown): Prom
   const parsed = subscriptionSchema.safeParse(subscription);
   if (!client || !parsed.success) return false;
   await saveSubscription(client.id, parsed.data);
-  await sendPush([client.id], {
-    id: "bienvenue",
-    title: `Bienvenue chez ${client.cafe} !`,
-    body: "Ta carte de fidélité est prête. Tu recevras nos offres ici.",
-  });
+  await sendWelcome(client.id, client.cafe);
   return true;
 }
 
