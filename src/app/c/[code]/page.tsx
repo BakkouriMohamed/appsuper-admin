@@ -12,10 +12,16 @@ import { getStaff } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
 import { plural } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getPushPublicKey } from "@/lib/push";
 import { isWalletEnabled } from "@/lib/wallet";
 import { publicCode } from "@/lib/wallet/pass";
+import { PushToggle } from "./push-toggle";
 
-export const metadata: Metadata = { title: { absolute: "Ma carte de fidélité" } };
+export async function generateMetadata({ params }: PageProps<"/c/[code]">): Promise<Metadata> {
+  const { code } = await params;
+  // Le manifeste permet d'ajouter la carte à l'écran d'accueil : l'iPhone l'exige pour les notifications.
+  return { title: { absolute: "Ma carte de fidélité" }, manifest: `/c/${code}/manifeste` };
+}
 
 type OpenedCard =
   | { ok: false; reason: "unknown" }
@@ -87,7 +93,15 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   }
 
   const isCafeStaff = staff?.business.id === card.business_id;
-  const messages = isCafeStaff ? [] : await getMessages(card.client_id);
+  const [messages, pushKey] = isCafeStaff
+    ? [[], null]
+    : await Promise.all([
+        getMessages(card.client_id),
+        getPushPublicKey().catch((error) => {
+          console.error(error);
+          return null;
+        }),
+      ]);
   const theme = getCardTheme(card.business_slug);
   const remaining = Math.max(card.stamps_required - card.stamps, 0);
 
@@ -136,6 +150,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
         ) : (
           <>
             <LiveRefresh />
+            {pushKey && <PushToggle code={card.code} cafe={card.business_name} publicKey={pushKey} />}
             {messages.length > 0 && (
               <section aria-label={`Messages de ${card.business_name}`} className="grid gap-3">
                 {messages.map((message) => (

@@ -80,7 +80,9 @@ iPhone : Apple Wallet demande un compte développeur Apple payant et n'est pas f
 Page **Messages** (gérant) : choisis un groupe ou un client, écris le message ou clique sur une suggestion, puis envoie.
 
 - Le message s'affiche 7 jours sur la carte web de chaque client visé.
-- La notification sur le téléphone part seulement vers les cartes ajoutées à Google Wallet (voir plus haut).
+- La notification sur le téléphone part vers les clients qui ont touché « Activer les notifications » sur leur carte web, sans Google Wallet. Les autres la reçoivent par Google Wallet s'ils y ont ajouté leur carte.
+- Sur iPhone, le client doit d'abord ajouter la carte à l'écran d'accueil, puis l'ouvrir de là (règle d'Apple, iOS 16.4 ou plus).
+- Les clés d'envoi sont créées toutes seules dans la table `push_keys`. Ne les supprime pas : tous les clients devraient réactiver les notifications.
 - Toute l'équipe peut modifier les 4 suggestions dans **Réglages**. Les textes de départ sont dans `src/config/suggestions.ts`.
 
 ## Préparer la plaque du comptoir

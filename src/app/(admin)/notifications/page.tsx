@@ -41,9 +41,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/no
     <>
       <PageHeader title="Messages" />
       <p className="max-w-prose text-muted-foreground">
-        {walletEnabled
-          ? `Le message s'affiche sur la carte des clients pendant ${MESSAGE_VISIBLE_DAYS} jours. Ceux qui l'ont dans Google Wallet reçoivent aussi une notification, 3 par jour au maximum, cafés ajoutés compris.`
-          : `Le message s'affiche sur la carte web des clients pendant ${MESSAGE_VISIBLE_DAYS} jours. La notification sur le téléphone partira aussi quand Google Wallet sera connecté.`}
+        {`Le message s'affiche sur la carte des clients pendant ${MESSAGE_VISIBLE_DAYS} jours. Ceux qui ont activé les notifications sur leur carte${walletEnabled ? ", ou ajouté la carte à Google Wallet," : ""} le reçoivent aussi sur leur téléphone.`}
       </p>
 
       <Card>

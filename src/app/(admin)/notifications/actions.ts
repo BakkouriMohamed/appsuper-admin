@@ -9,6 +9,7 @@ import { getClients } from "@/lib/data";
 import { plural } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { sendPush } from "@/lib/push";
 import { sendNotification } from "@/lib/wallet";
 
 const schema = z.object({
@@ -72,13 +73,16 @@ export async function createNotification(_: ActionState, formData: FormData): Pr
     return { ok: false, message: "L'envoi a échoué. Réessaie." };
   }
 
-  const notified = await sendNotification({
+  const pushed = await sendPush(clientIds, { id: data.id, title, body });
+  // Un client déjà prévenu par son navigateur ne reçoit pas une deuxième notification par Google Wallet.
+  const byWallet = await sendNotification({
     id: data.id,
     businessId: business.id,
-    clientIds,
+    clientIds: clientIds.filter((id) => !pushed.has(id)),
     title,
     body,
   });
+  const notified = pushed.size + byWallet;
   const { error: updateError } = await admin
     .from("notifications")
     .update({ status: "sent", sent_at: new Date().toISOString(), notified_count: notified })

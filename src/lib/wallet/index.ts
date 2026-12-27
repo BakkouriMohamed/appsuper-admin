@@ -1,4 +1,5 @@
 import "server-only";
+import { inBatches } from "@/lib/batches";
 import { siteUrl } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { addMessage, patch, saveUrl, upsert, walletConfig } from "./google";
@@ -8,18 +9,8 @@ import { buildClass, buildObject, objectId } from "./pass";
 
 const CLIENT_COLUMNS =
   "id, display_name, stamps, wallet_object_id, business:businesses!inner(name, slug, stamps_required, reward_label, suspended_at), cards(code, status)";
-const PARALLEL_REQUESTS = 10;
 
 export const isWalletEnabled = () => walletConfig() !== null;
-
-async function inBatches<T>(items: T[], run: (item: T) => Promise<unknown>) {
-  const results: PromiseSettledResult<unknown>[] = [];
-  for (let i = 0; i < items.length; i += PARALLEL_REQUESTS) {
-    results.push(...(await Promise.allSettled(items.slice(i, i + PARALLEL_REQUESTS).map(run))));
-  }
-  for (const result of results) if (result.status === "rejected") console.error(result.reason);
-  return results.filter((result) => result.status === "fulfilled").length;
-}
 
 async function getClient(clientId: string) {
   const { data, error } = await createAdminClient()
@@ -133,13 +124,14 @@ export async function sendNotification(notification: WalletNotification): Promis
     if (!config) return 0;
     const targets = new Set(notification.clientIds);
     const clientIds = (await getWalletClientIds(notification.businessId)).filter((id) => targets.has(id));
-    return await inBatches(clientIds, (id) =>
+    const sent = await inBatches(clientIds, (id) =>
       addMessage(objectId(config.issuerId, id), {
         id: notification.id,
         header: notification.title,
         body: notification.body,
       }),
     );
+    return sent.length;
   } catch (error) {
     // Le message est déjà sur la carte web : une panne chez Google ne l'annule pas.
     console.error(error);

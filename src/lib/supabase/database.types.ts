@@ -155,6 +155,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"push_keys": {
+                  Row: {
+                    "id": boolean,"private_key": string,"public_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"private_key": string,"public_key": string
+                  }
+                  Update: {
+                    "id"?: boolean,"private_key"?: string,"public_key"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"client_id": string,"created_at": string,"endpoint": string,"p256dh": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"client_id": string,"created_at"?: string,"endpoint": string,"p256dh": string
+                  }
+                  Update: {
+                    "auth"?: string,"client_id"?: string,"created_at"?: string,"endpoint"?: string,"p256dh"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"staff": {
                   Row: {
                     "business_id": string,"created_at": string,"email": string,"role": string,"user_id": string
