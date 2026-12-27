@@ -1,6 +1,7 @@
 import "server-only";
 import { SEGMENT_RULES } from "@/config/segments";
 import { getSegment } from "@/lib/segments";
+import { mergeSuggestions } from "@/lib/suggestions";
 import { createClient } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 1000;
@@ -56,4 +57,12 @@ export async function getRecentVisits(limit: number) {
     .limit(limit);
   if (error) throw error;
   return data;
+}
+
+/** Les 4 suggestions de message du café connecté, y compris celles qu'il a vidées. */
+export async function getSuggestions() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("message_suggestions").select("position, title, body");
+  if (error) throw error;
+  return mergeSuggestions(data);
 }

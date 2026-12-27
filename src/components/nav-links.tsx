@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const SCANNER = { href: "/scanner", label: "Scanner", icon: ScanLine, ownerOnly: false };
-const SETTINGS = { href: "/reglages", label: "Réglages", icon: Settings, ownerOnly: true };
+const SETTINGS = { href: "/reglages", label: "Réglages", icon: Settings, ownerOnly: false };
 const LINKS = [
   { href: "/dashboard", label: "Accueil", icon: House, ownerOnly: false },
   { href: "/clients", label: "Clients", icon: Users, ownerOnly: false },
@@ -24,8 +24,8 @@ function useIsActive() {
 
 export function NavLinks({ isOwner }: { isOwner: boolean }) {
   const isActive = useIsActive();
-  // L'équipe n'a que trois liens : le scanner passe quand même au milieu.
-  const links = isOwner ? LINKS : [LINKS[0], SCANNER, LINKS[1]];
+  // L'équipe n'a que trois liens dans la barre du téléphone : le scanner passe quand même au milieu.
+  const links = isOwner ? LINKS : [LINKS[0], SCANNER, LINKS[1], SETTINGS];
   return (
     <ul className="mx-auto flex max-w-md items-end md:max-w-none md:flex-col md:items-stretch md:gap-1">
       {links.map((link) => {

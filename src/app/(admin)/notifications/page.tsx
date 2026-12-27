@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { MESSAGE_VISIBLE_DAYS } from "@/config/cards";
 import { isSegment, SEGMENT_KEYS, SEGMENTS } from "@/config/segments";
 import { requireOwner } from "@/lib/auth";
-import { getClients } from "@/lib/data";
-import { formatDateTime } from "@/lib/format";
+import { getClients, getSuggestions } from "@/lib/data";
+import { formatDateTime, plural } from "@/lib/format";
 import { countBySegment } from "@/lib/segments";
 import { createClient } from "@/lib/supabase/server";
 import { isWalletEnabled } from "@/lib/wallet";
@@ -18,33 +19,37 @@ const STATUS_LABELS: Record<string, string> = { draft: "Brouillon", sent: "Envoy
 export default async function NotificationsPage({ searchParams }: PageProps<"/notifications">) {
   const { groupe } = await searchParams;
   const supabase = await createClient();
-  const [, clients, { data: notifications, error }] = await Promise.all([
+  const [, clients, suggestions, { data: notifications, error }] = await Promise.all([
     requireOwner(),
     getClients(),
+    getSuggestions(),
     supabase
       .from("notifications")
-      .select("id, target, segment, title, body, status, created_at, client:clients(display_name)")
+      .select(
+        "id, target, segment, title, body, status, notified_count, created_at, client:clients!notifications_client_id_fkey(display_name), recipients:notification_recipients(count)",
+      )
       .order("created_at", { ascending: false })
       .limit(50),
   ]);
   if (error) throw error;
   const walletEnabled = isWalletEnabled();
   const counts = countBySegment(clients);
-  const defaultTarget = `segment:${isSegment(groupe) ? groupe : SEGMENT_KEYS[0]}`;
+  const firstGroup = SEGMENT_KEYS.find((key) => counts[key] > 0) ?? SEGMENT_KEYS[0];
+  const defaultTarget = `segment:${isSegment(groupe) ? groupe : firstGroup}`;
 
   return (
     <>
       <PageHeader title="Messages" />
       <p className="max-w-prose text-muted-foreground">
         {walletEnabled
-          ? "Le message arrive en notification chez les clients qui ont la carte dans Google Wallet. Google limite à 3 notifications par carte et par jour, cafés ajoutés compris."
-          : "L'envoi n'est pas encore branché : tes messages sont gardés en brouillon jusqu'à la connexion à Google Wallet."}
+          ? `Le message s'affiche sur la carte des clients pendant ${MESSAGE_VISIBLE_DAYS} jours. Ceux qui l'ont dans Google Wallet reçoivent aussi une notification, 3 par jour au maximum, cafés ajoutés compris.`
+          : `Le message s'affiche sur la carte web des clients pendant ${MESSAGE_VISIBLE_DAYS} jours. La notification sur le téléphone partira aussi quand Google Wallet sera connecté.`}
       </p>
 
       <Card>
         <CardContent>
           <NotificationForm
-            canSend={walletEnabled}
+            suggestions={suggestions.filter((suggestion) => suggestion.title)}
             key={defaultTarget}
             defaultTarget={defaultTarget}
             segments={SEGMENT_KEYS.map((key) => ({
@@ -73,6 +78,8 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/no
                     ? SEGMENTS[notification.segment].label
                     : notification.client?.display_name}
                   , le {formatDateTime(notification.created_at)}
+                  {notification.status === "sent" &&
+                    ` · ${plural(notification.recipients[0].count, "carte")}, ${plural(notification.notified_count, "notification")}`}
                 </p>
               </li>
             ))}

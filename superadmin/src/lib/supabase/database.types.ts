@@ -83,16 +83,62 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"notifications": {
+                },"message_suggestions": {
                   Row: {
-                    "body": string,"business_id": string,"client_id": string | null,"created_at": string,"id": string,"segment": string | null,"sent_at": string | null,"status": string,"target": string,"title": string
+                    "body": string,"business_id": string,"position": number,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"business_id": string,"client_id"?: string | null,"created_at"?: string,"id"?: string,"segment"?: string | null,"sent_at"?: string | null,"status"?: string,"target": string,"title": string
+                    "body": string,"business_id": string,"position": number,"title": string
                   }
                   Update: {
-                    "body"?: string,"business_id"?: string,"client_id"?: string | null,"created_at"?: string,"id"?: string,"segment"?: string | null,"sent_at"?: string | null,"status"?: string,"target"?: string,"title"?: string
+                    "body"?: string,"business_id"?: string,"position"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "message_suggestions_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_recipients": {
+                  Row: {
+                    "client_id": string,"created_at": string,"notification_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"created_at"?: string,"notification_id": string
+                  }
+                  Update: {
+                    "client_id"?: string,"created_at"?: string,"notification_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_recipients_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_recipients_notification_id_fkey"
+      columns: ["notification_id"]
+isOneToOne: false
+      referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "body": string,"business_id": string,"client_id": string | null,"created_at": string,"id": string,"notified_count": number,"segment": string | null,"sent_at": string | null,"status": string,"target": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"business_id": string,"client_id"?: string | null,"created_at"?: string,"id"?: string,"notified_count"?: number,"segment"?: string | null,"sent_at"?: string | null,"status"?: string,"target": string,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"business_id"?: string,"client_id"?: string | null,"created_at"?: string,"id"?: string,"notified_count"?: number,"segment"?: string | null,"sent_at"?: string | null,"status"?: string,"target"?: string,"title"?: string
                   }
                   Relationships: [
                     {

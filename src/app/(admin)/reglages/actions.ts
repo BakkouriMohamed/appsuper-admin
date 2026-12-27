@@ -4,10 +4,11 @@ import { refresh } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { GENERIC_ERROR, type ActionState } from "@/lib/action-result";
-import { requireOwner } from "@/lib/auth";
+import { requireOwner, requireStaff } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { syncBusinessCards } from "@/lib/wallet";
+import { DEFAULT_SUGGESTIONS } from "@/config/suggestions";
 
 const settingsSchema = z.object({
   name: z.string().trim().min(1, "Écris le nom du café.").max(80, "Le nom est trop long."),
@@ -82,4 +83,32 @@ export async function removeStaff(userId: string): Promise<ActionState> {
   if (error) return { ok: false, message: GENERIC_ERROR };
   refresh();
   return { ok: true, message: "Accès supprimé." };
+}
+
+const suggestionSchema = z
+  .object({
+    title: z.string().trim().max(60, "Un titre est trop long."),
+    body: z.string().trim().max(300, "Un message est trop long."),
+  })
+  .refine(({ title, body }) => Boolean(title) === Boolean(body), {
+    message: "Chaque suggestion a besoin d'un titre et d'un message. Vide les deux pour la cacher.",
+  });
+
+/** Ouvert à toute l'équipe : la barista prépare les textes, le gérant envoie. */
+export async function updateSuggestions(_: ActionState, formData: FormData): Promise<ActionState> {
+  const { business } = await requireStaff();
+  const titles = formData.getAll("title");
+  const bodies = formData.getAll("body");
+  const parsed = z
+    .array(suggestionSchema)
+    .length(DEFAULT_SUGGESTIONS.length)
+    .safeParse(titles.map((title, index) => ({ title, body: bodies[index] })));
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("message_suggestions")
+    .upsert(parsed.data.map((row, index) => ({ ...row, business_id: business.id, position: index + 1 })));
+  if (error) return { ok: false, message: GENERIC_ERROR };
+  refresh();
+  return { ok: true, message: "Suggestions enregistrées." };
 }

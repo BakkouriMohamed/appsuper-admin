@@ -126,19 +126,23 @@ export type WalletNotification = {
   body: string;
 };
 
-/** Envoie un message sur les cartes Wallet. `draft` : aucun de ces clients n'a de carte Wallet. */
-export async function sendNotification(notification: WalletNotification) {
-  const config = walletConfig();
-  if (!config) return { status: "draft" as const, sent: 0 };
-  const targets = new Set(notification.clientIds);
-  const clientIds = (await getWalletClientIds(notification.businessId)).filter((id) => targets.has(id));
-  if (clientIds.length === 0) return { status: "draft" as const, sent: 0 };
-  const sent = await inBatches(clientIds, (id) =>
-    addMessage(objectId(config.issuerId, id), {
-      id: notification.id,
-      header: notification.title,
-      body: notification.body,
-    }),
-  );
-  return { status: sent > 0 ? ("sent" as const) : ("failed" as const), sent };
+/** Envoie la notification Google Wallet et renvoie le nombre de cartes prévenues. */
+export async function sendNotification(notification: WalletNotification): Promise<number> {
+  try {
+    const config = walletConfig();
+    if (!config) return 0;
+    const targets = new Set(notification.clientIds);
+    const clientIds = (await getWalletClientIds(notification.businessId)).filter((id) => targets.has(id));
+    return await inBatches(clientIds, (id) =>
+      addMessage(objectId(config.issuerId, id), {
+        id: notification.id,
+        header: notification.title,
+        body: notification.body,
+      }),
+    );
+  } catch (error) {
+    // Le message est déjà sur la carte web : une panne chez Google ne l'annule pas.
+    console.error(error);
+    return 0;
+  }
 }

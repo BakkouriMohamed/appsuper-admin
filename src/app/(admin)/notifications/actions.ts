@@ -9,7 +9,7 @@ import { getClients } from "@/lib/data";
 import { plural } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { isWalletEnabled, sendNotification } from "@/lib/wallet";
+import { sendNotification } from "@/lib/wallet";
 
 const schema = z.object({
   target: z.string().transform((value, context) => {
@@ -29,6 +29,23 @@ export async function createNotification(_: ActionState, formData: FormData): Pr
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const { target, title, body } = parsed.data;
 
+  // getClients ne lit que le café connecté : un client d'un autre café ne peut pas être visé.
+  const clientIds = (await getClients())
+    .filter((client) =>
+      target.type === "client" ? client.id === target.clientId : client.segment === target.segment,
+    )
+    .filter((client) => client.card_code)
+    .map((client) => client.id);
+  if (clientIds.length === 0) {
+    return {
+      ok: false,
+      message:
+        target.type === "client"
+          ? "Ce client n'a pas de carte active."
+          : "Aucun client avec une carte active dans ce groupe. Choisis un autre groupe.",
+    };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notifications")
@@ -45,31 +62,35 @@ export async function createNotification(_: ActionState, formData: FormData): Pr
     .single();
   if (error) return { ok: false, message: GENERIC_ERROR };
 
-  const clientIds =
-    target.type === "client"
-      ? [target.clientId]
-      : (await getClients()).filter((client) => client.segment === target.segment).map((client) => client.id);
-  const { status, sent } = await sendNotification({
+  const admin = createAdminClient();
+  const { error: recipientsError } = await admin
+    .from("notification_recipients")
+    .insert(clientIds.map((clientId) => ({ notification_id: data.id, client_id: clientId })));
+  if (recipientsError) {
+    await admin.from("notifications").update({ status: "failed" }).eq("id", data.id);
+    refresh();
+    return { ok: false, message: "L'envoi a échoué. Réessaie." };
+  }
+
+  const notified = await sendNotification({
     id: data.id,
     businessId: business.id,
     clientIds,
     title,
     body,
   });
-  if (status !== "draft") {
-    const { error: updateError } = await createAdminClient()
-      .from("notifications")
-      .update({ status, sent_at: status === "sent" ? new Date().toISOString() : null })
-      .eq("id", data.id);
-    if (updateError) return { ok: false, message: GENERIC_ERROR };
-  }
+  const { error: updateError } = await admin
+    .from("notifications")
+    .update({ status: "sent", sent_at: new Date().toISOString(), notified_count: notified })
+    .eq("id", data.id);
+  if (updateError) console.error(updateError);
   refresh();
-  if (status === "failed") return { ok: false, message: "L'envoi a échoué. Le message est enregistré." };
-  if (status === "sent") return { ok: true, message: `Message envoyé à ${plural(sent, "client")}.` };
   return {
     ok: true,
-    message: isWalletEnabled()
-      ? "Brouillon enregistré : aucun de ces clients n'a encore la carte dans Google Wallet."
-      : "Brouillon enregistré. Il n'est pas envoyé aux clients.",
+    message: `Message envoyé sur la carte de ${plural(clientIds.length, "client")}. ${
+      notified > 0
+        ? `Notification sur le téléphone : ${plural(notified, "client")}.`
+        : "Aucune notification sur le téléphone : ces clients le verront en ouvrant leur carte."
+    }`,
   };
 }

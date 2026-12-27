@@ -1,6 +1,6 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { patch, saveUrl, upsert } from "@/lib/wallet/google";
+import { addMessage, patch, saveUrl, upsert } from "@/lib/wallet/google";
 import { buildClass, buildObject } from "@/lib/wallet/pass";
 
 const SITE = "https://comptoir.test";
@@ -82,6 +82,19 @@ describe("API Google Wallet", () => {
       ["POST", "loyaltyObject"],
       ["PATCH", "loyaltyObject/33.c1"],
     ]);
+  });
+
+  it("envoie le message avec une notification sur le téléphone", async () => {
+    answer(200);
+    await addMessage("33.c1", { id: "m1", header: "Offre thé", body: "Aujourd'hui" });
+    expect(calls()).toEqual([["POST", "loyaltyObject/33.c1/addMessage"]]);
+    const [, init] = fetchMock.mock.calls.at(-1)!;
+    expect(JSON.parse(String(init.body)).message).toEqual({
+      id: "m1",
+      header: "Offre thé",
+      body: "Aujourd'hui",
+      messageType: "TEXT_AND_NOTIFY",
+    });
   });
 
   it("signale un refus de Google", async () => {

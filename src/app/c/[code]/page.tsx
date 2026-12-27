@@ -6,6 +6,7 @@ import { LoyaltyButtons } from "@/components/loyalty-buttons";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
 import { QrCode } from "@/components/qr-code";
+import { MESSAGE_VISIBLE_DAYS } from "@/config/cards";
 import { getCardTheme } from "@/config/themes";
 import { getStaff } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
@@ -45,6 +46,20 @@ async function openCard(code: string): Promise<OpenedCard> {
   return data as OpenedCard;
 }
 
+/** Derniers messages du café pour ce client. */
+async function getMessages(clientId: string) {
+  const { data, error } = await createAdminClient()
+    .from("notification_recipients")
+    .select("notification:notifications!inner(id, title, body)")
+    .eq("client_id", clientId)
+    .gte("created_at", new Date(Date.now() - MESSAGE_VISIBLE_DAYS * 86_400_000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(3);
+  // La carte doit s'ouvrir au comptoir même si les messages ne se chargent pas.
+  if (error) console.error(error);
+  return (data ?? []).map((row) => row.notification);
+}
+
 export default async function CardPage({ params, searchParams }: PageProps<"/c/[code]">) {
   const { code } = await params;
   const [card, staff, { wallet }, requestHeaders] = await Promise.all([
@@ -72,6 +87,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   }
 
   const isCafeStaff = staff?.business.id === card.business_id;
+  const messages = isCafeStaff ? [] : await getMessages(card.client_id);
   const theme = getCardTheme(card.business_slug);
   const remaining = Math.max(card.stamps_required - card.stamps, 0);
 
@@ -120,6 +136,16 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
         ) : (
           <>
             <LiveRefresh />
+            {messages.length > 0 && (
+              <section aria-label={`Messages de ${card.business_name}`} className="grid gap-3">
+                {messages.map((message) => (
+                  <article key={message.id} className="grid gap-1 rounded-panel bg-white p-5">
+                    <h2 className="text-xl leading-tight">{message.title}</h2>
+                    <p className="whitespace-pre-line">{message.body}</p>
+                  </article>
+                ))}
+              </section>
+            )}
             {isWalletEnabled() && !isIphone && (
               <div className="grid gap-2">
                 <GoogleWalletButton code={card.code} />

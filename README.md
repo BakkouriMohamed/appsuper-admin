@@ -75,6 +75,14 @@ Sans ces réglages, tout marche avec la carte web : seul le bouton « Ajouter à
 
 iPhone : Apple Wallet demande un compte développeur Apple payant et n'est pas fait. Les clients iPhone utilisent la carte web.
 
+## Envoyer un message aux clients
+
+Page **Messages** (gérant) : choisis un groupe ou un client, écris le message ou clique sur une suggestion, puis envoie.
+
+- Le message s'affiche 7 jours sur la carte web de chaque client visé.
+- La notification sur le téléphone part seulement vers les cartes ajoutées à Google Wallet (voir plus haut).
+- Toute l'équipe peut modifier les 4 suggestions dans **Réglages**. Les textes de départ sont dans `src/config/suggestions.ts`.
+
 ## Préparer la plaque du comptoir
 
 Page **Cartes** : copie le lien, écris-le sur la plaque avec NFC Tools, et imprime le QR code pour les téléphones sans NFC.

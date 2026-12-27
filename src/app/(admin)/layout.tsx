@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="flex items-center justify-between gap-3 py-2 pr-2 pl-4 md:mb-8 md:px-2 md:pt-3">
           <Logo onDark className="h-9 text-brand-cream md:h-11" />
           <div className="flex md:hidden">
-            {staff.isOwner && <SettingsLink />}
+            <SettingsLink />
             <LogoutButton />
           </div>
         </div>
