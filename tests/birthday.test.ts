@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { birthdaySchema } from "@/lib/birthday";
+import { birthdaySchema, isSendingTime } from "@/lib/birthday";
 import { createTestDb, type Result } from "./db";
 
 type Ctx = Awaited<ReturnType<typeof createTestDb>>;
@@ -54,11 +54,15 @@ describe("offres du matin", () => {
   it("ne crée jamais deux offres, et ne reprend que les clients pas encore prévenus", async () => {
     const client = await register();
     expect(await run()).toHaveLength(1);
+    expect(await run()).toHaveLength(0);
+    await t.db.query("update birthday_offers set attempted_at = now() - interval '31 minutes'");
     expect(await run()).toHaveLength(1);
     await t.db.query("update birthday_offers set notified_at = now()");
     expect(await run()).toHaveLength(0);
     // Date changée en cours d'année pour en avoir une deuxième.
-    await t.db.query("update birthday_offers set offer_day = offer_day - 40, notified_at = null");
+    await t.db.query(
+      "update birthday_offers set offer_day = offer_day - 40, notified_at = null, attempted_at = null",
+    );
     expect(await run()).toHaveLength(0);
     await t.db.query("update birthday_offers set offer_day = offer_day - 325");
     expect(await run()).toMatchObject([{ client_id: client.id }]);
@@ -117,6 +121,17 @@ describe("validation au comptoir", () => {
     expect(await update(owner, 50)).toEqual([{ birthday_percent: 50 }]);
     await expect(update(owner, 0)).rejects.toThrow(/check constraint/);
   });
+});
+
+it("envoie seulement le matin, heure du Maroc", () => {
+  const at = (time: string) => isSendingTime(new Date(`2026-07-01T${time}+01:00`));
+  expect([at("08:59"), at("09:00"), at("11:59"), at("12:00"), at("00:30")]).toEqual([
+    false,
+    true,
+    true,
+    false,
+    false,
+  ]);
 });
 
 describe("jour et mois du formulaire", () => {

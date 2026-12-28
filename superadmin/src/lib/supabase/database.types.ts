@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "birthday_offers": {
                   Row: {
-                    "client_id": string,"created_at": string,"expires_at": string,"id": string,"notified_at": string | null,"offer_day": string,"percent": number,"redeemed_at": string | null,"redeemed_by": string | null
+                    "attempted_at": string | null,"client_id": string,"created_at": string,"expires_at": string,"id": string,"notified_at": string | null,"offer_day": string,"percent": number,"redeemed_at": string | null,"redeemed_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "client_id": string,"created_at"?: string,"expires_at": string,"id"?: string,"notified_at"?: string | null,"offer_day": string,"percent": number,"redeemed_at"?: string | null,"redeemed_by"?: string | null
+                    "attempted_at"?: string | null,"client_id": string,"created_at"?: string,"expires_at": string,"id"?: string,"notified_at"?: string | null,"offer_day": string,"percent": number,"redeemed_at"?: string | null,"redeemed_by"?: string | null
                   }
                   Update: {
-                    "client_id"?: string,"created_at"?: string,"expires_at"?: string,"id"?: string,"notified_at"?: string | null,"offer_day"?: string,"percent"?: number,"redeemed_at"?: string | null,"redeemed_by"?: string | null
+                    "attempted_at"?: string | null,"client_id"?: string,"created_at"?: string,"expires_at"?: string,"id"?: string,"notified_at"?: string | null,"offer_day"?: string,"percent"?: number,"redeemed_at"?: string | null,"redeemed_by"?: string | null
                   }
                   Relationships: [
                     {

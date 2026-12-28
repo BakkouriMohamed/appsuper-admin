@@ -39,7 +39,6 @@ Compte de test, en local seulement : `owner@chamss.test` / `chamss-local-2026`.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `PUBLISHABLE_KEY`                | Clé `publishable` (ou `anon`)                                           |
 | `SUPABASE_SERVICE_ROLE_KEY`     | `SECRET_KEY`                     | Clé `secret` (ou `service_role`). **Ne jamais la publier.**             |
 | `NEXT_PUBLIC_SITE_URL`          | `http://localhost:3000`          | Adresse du site, sans `/` à la fin. Elle est écrite sur les cartes.     |
-| `CRON_SECRET`                   | facultatif                       | Au moins 16 lettres et chiffres au hasard, pour l'envoi du matin        |
 | `GOOGLE_WALLET_ISSUER_ID`       | facultatif                       | Numéro d'émetteur Google Wallet (voir plus bas)                         |
 | `GOOGLE_WALLET_CREDENTIALS`     | facultatif                       | Contenu du fichier JSON du compte de service. **Ne jamais le publier.** |
 
@@ -58,7 +57,7 @@ N'exécute pas `supabase/seed.sql` en ligne : son mot de passe est public.
 ## Déployer sur Vercel
 
 1. Sur [vercel.com/new](https://vercel.com/new), importe ce repo. Vercel reconnaît Next.js tout seul.
-2. Ajoute les 5 premières variables d'environnement, puis déploie.
+2. Ajoute les 4 premières variables d'environnement, puis déploie.
 3. Mets l'adresse finale du site dans `NEXT_PUBLIC_SITE_URL` et redéploie.
 
 **Choisis l'adresse définitive avant d'écrire les cartes NFC** : si elle change, il faut réécrire toutes les cartes.
@@ -94,7 +93,7 @@ Chaque matin, entre 9 h et 11 h (heure du Maroc), Vercel appelle `/api/anniversa
 - L'offre s'affiche sur la carte web jusqu'à minuit. L'équipe la valide depuis **Scanner** ou la fiche du client, une seule fois.
 - Le gérant l'active, la coupe et choisit le pourcentage dans **Réglages**.
 - Le site passe 3 fois (9 h, 10 h, 11 h) pour rattraper un envoi raté. Un client déjà prévenu ne reçoit rien de plus.
-- Il faut la variable `CRON_SECRET` dans Vercel. Sans elle, rien ne part. Les horaires sont dans `vercel.json`, le texte dans `src/config/birthday.ts`.
+- Rien à régler dans Vercel. Les horaires sont dans `vercel.json`, le texte dans `src/config/birthday.ts`.
 
 ## Préparer la plaque du comptoir
 

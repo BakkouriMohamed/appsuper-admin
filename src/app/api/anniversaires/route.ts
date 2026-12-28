@@ -1,12 +1,13 @@
+import { isSendingTime } from "@/lib/birthday";
 import { sendBirthdayOffers } from "@/lib/birthday-offers";
 
 export const maxDuration = 300;
 
-/** Appelée chaque matin par Vercel (vercel.json), qui envoie CRON_SECRET. Personne d'autre ne peut la lancer. */
-export async function POST(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
-    return new Response(null, { status: 401 });
-  }
-  return Response.json(await sendBirthdayOffers());
+/**
+ * Appelée chaque matin par Vercel (vercel.json). L'adresse est publique, sans mot de passe à régler :
+ * un appel de plus ne fait rien hors du matin, et ne prévient jamais deux fois le même client.
+ */
+export async function POST() {
+  if (isSendingTime(new Date())) await sendBirthdayOffers();
+  return new Response(null, { status: 204 });
 }

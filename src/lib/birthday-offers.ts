@@ -28,8 +28,8 @@ export async function getBirthdayPercent(supabase: SupabaseClient<Database>, cli
  */
 export async function sendBirthdayOffers() {
   const admin = createAdminClient();
+  // La fonction SQL réserve chaque client à ce passage.
   const { data: offers } = await admin.rpc("create_birthday_offers").throwOnError();
-  let notified = 0;
   await inBatches(offers, async (offer) => {
     const message = {
       id: offer.offer_id,
@@ -43,12 +43,10 @@ export async function sendBirthdayOffers() {
       (offer.wallet_object_id !== null &&
         (await notifyWalletCard(offer.wallet_object_id, message, expiresAt)));
     if (!reached) return;
-    notified++;
     await admin
       .from("birthday_offers")
       .update({ notified_at: new Date().toISOString() })
       .eq("id", offer.offer_id)
       .throwOnError();
   });
-  return { pending: offers.length, notified };
 }

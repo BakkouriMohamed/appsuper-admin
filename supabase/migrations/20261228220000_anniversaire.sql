@@ -17,6 +17,8 @@ create table public.birthday_offers (
   expires_at timestamptz not null,
   -- Vide tant qu'aucune notification n'est partie : le prochain passage réessaie.
   notified_at timestamptz,
+  -- Dernier essai d'envoi : deux passages en même temps ne préviennent pas deux fois le même client.
+  attempted_at timestamptz,
   redeemed_at timestamptz,
   redeemed_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
@@ -39,7 +41,8 @@ alter table public.visits add constraint visits_type_check
   check (type in ('stamp', 'reward_redeemed', 'birthday_offer'));
 
 -- Crée les offres du jour, puis renvoie celles dont le client n'est pas encore prévenu.
--- Peut être relancée sans risque : jamais deux offres pour le même anniversaire.
+-- Peut être relancée sans risque : jamais deux offres pour le même anniversaire, et un client
+-- n'est repris que 30 minutes après le dernier essai.
 create function public.create_birthday_offers()
 returns table (
   offer_id uuid, client_id uuid, first_name text, business_name text, percent integer,
@@ -69,12 +72,17 @@ begin
     on conflict (client_id, offer_day) do nothing;
 
   return query
+    with claimed as (
+      update public.birthday_offers o set attempted_at = now()
+      where o.offer_day = v_today and o.notified_at is null and o.redeemed_at is null
+        and (o.attempted_at is null or o.attempted_at < now() - interval '30 minutes')
+      returning o.*
+    )
     select o.id, c.id, c.first_name, b.name, o.percent, o.expires_at, c.wallet_object_id
-    from public.birthday_offers o
+    from claimed o
     join public.clients c on c.id = o.client_id
     join public.businesses b on b.id = c.business_id
-    where o.offer_day = v_today and o.notified_at is null and o.redeemed_at is null
-      and b.suspended_at is null;
+    where b.suspended_at is null;
 end $$;
 
 -- Offre validée au comptoir par un membre du staff. Elle n'ajoute pas de café et ne change pas le compteur.

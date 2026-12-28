@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TIME_ZONE } from "@/lib/format";
 
 export const MONTHS = [
   "janvier",
@@ -31,3 +32,15 @@ export const birthdaySchema = z
     context.addIssue({ code: "custom", message: "Vérifie le jour et le mois de l'anniversaire." });
     return z.NEVER;
   });
+
+const hourFormat = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  hourCycle: "h23",
+  timeZone: TIME_ZONE,
+});
+
+/** De 9 h à midi, heure du Maroc. Couvre les passages prévus dans vercel.json, même un peu en retard. */
+export function isSendingTime(now: Date) {
+  const hour = Number(hourFormat.format(now));
+  return hour >= 9 && hour < 12;
+}
