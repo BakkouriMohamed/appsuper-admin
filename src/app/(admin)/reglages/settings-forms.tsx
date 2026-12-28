@@ -6,7 +6,7 @@ import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/action-result";
-import { addStaff, removeStaff, updateSettings } from "./actions";
+import { addStaff, removeStaff, updateBirthdaySettings, updateSettings } from "./actions";
 
 export function SettingsForm({
   business,
@@ -43,6 +43,46 @@ export function SettingsForm({
         max={1440}
         defaultValue={business.stamp_cooldown_minutes}
         hint="Évite d'ajouter deux cafés par erreur sur la même carte."
+        required
+      />
+      <FormMessage state={state} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Enregistrement…" : "Enregistrer"}
+      </Button>
+    </form>
+  );
+}
+
+export function BirthdayForm({
+  business,
+}: {
+  business: { birthday_enabled: boolean; birthday_percent: number };
+}) {
+  const [state, action, pending] = useActionState(updateBirthdaySettings, null);
+  return (
+    // Les clés remettent les champs à la valeur enregistrée : React vide le formulaire après l'envoi.
+    <form action={action} className="grid gap-4">
+      <p className="text-sm text-muted-foreground">
+        Le matin de son anniversaire, le client reçoit tout seul une remise sur une boisson, valable ce
+        jour-là. Ton équipe la valide en scannant sa carte.
+      </p>
+      <label className="flex min-h-11 items-center gap-3">
+        <input
+          key={String(business.birthday_enabled)}
+          type="checkbox"
+          name="birthday_enabled"
+          defaultChecked={business.birthday_enabled}
+          className="size-5 shrink-0 accent-primary"
+        />
+        Envoyer l&apos;offre automatiquement
+      </label>
+      <Field
+        label="Remise sur une boisson (%)"
+        name="birthday_percent"
+        type="number"
+        min={1}
+        max={100}
+        defaultValue={business.birthday_percent}
         required
       />
       <FormMessage state={state} />

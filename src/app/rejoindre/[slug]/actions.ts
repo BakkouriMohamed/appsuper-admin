@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { GENERIC_ERROR, type ActionState } from "@/lib/action-result";
+import { birthdaySchema } from "@/lib/birthday";
 import { normalizePhone } from "@/lib/phone";
 import { rememberCard } from "@/lib/public-card";
 import { saveSubscription, sendWelcome } from "@/lib/push";
@@ -49,13 +50,17 @@ async function activateNotifications(code: string, json: FormDataEntryValue | nu
 
 /** Formulaire public : crée le client et sa carte, puis ouvre la carte. */
 export async function joinCafe(slug: string, _: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = schema.safeParse(Object.fromEntries(formData));
+  const values = Object.fromEntries(formData);
+  const parsed = schema.safeParse(values);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const birthday = birthdaySchema.safeParse(values);
+  if (!birthday.success) return { ok: false, message: birthday.error.issues[0].message };
 
   const { data, error } = await createAdminClient().rpc("register_client", {
     p_slug: slug,
     p_first_name: parsed.data.first_name,
     p_phone: parsed.data.phone,
+    p_birthday: birthday.data,
   });
   if (error) return { ok: false, message: GENERIC_ERROR };
   const result = data as { ok: true; code: string } | { ok: false; reason: string };

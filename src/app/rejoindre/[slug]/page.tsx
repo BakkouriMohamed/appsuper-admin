@@ -20,7 +20,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
   const [{ data: business, error }, card, pushKey] = await Promise.all([
     admin
       .from("businesses")
-      .select("id, name, stamps_required, reward_label, suspended_at")
+      .select("id, name, stamps_required, reward_label, suspended_at, birthday_enabled, birthday_percent")
       .eq("slug", slug)
       .maybeSingle(),
     remembered
@@ -73,6 +73,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
               <JoinForm
                 cafe={business.name}
                 pushKey={pushKey}
+                birthdayPercent={business.birthday_enabled ? business.birthday_percent : null}
                 action={joinCafe.bind(null, slug)}
                 colors={{ background: theme.accent, color: theme.onAccent }}
               />

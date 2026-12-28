@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth";
 import { getSuggestions } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { AddStaffForm, RemoveStaffButton, SettingsForm } from "./settings-forms";
+import { AddStaffForm, BirthdayForm, RemoveStaffButton, SettingsForm } from "./settings-forms";
 import { SuggestionsForm } from "./suggestions-form";
 
 export const metadata: Metadata = { title: "Réglages" };
@@ -32,6 +32,17 @@ export default async function SettingsPage() {
               </CardHeader>
               <CardContent>
                 <SettingsForm business={business} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  <h2 className="text-2xl">Offre d&apos;anniversaire</h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <BirthdayForm business={business} />
               </CardContent>
             </Card>
 

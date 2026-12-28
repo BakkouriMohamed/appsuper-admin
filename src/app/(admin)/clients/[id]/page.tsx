@@ -8,6 +8,7 @@ import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
 import { QrCode } from "@/components/qr-code";
 import { PageHeader } from "@/components/page-header";
 import { requireStaff } from "@/lib/auth";
+import { getBirthdayPercent } from "@/lib/birthday-offers";
 import { siteUrl } from "@/lib/env";
 import { formatBirthday, formatDate, formatDateTime, plural } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
@@ -23,7 +24,7 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
   if (!z.guid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [{ business, isOwner }, clientResult, visitsResult] = await Promise.all([
+  const [{ business, isOwner }, clientResult, visitsResult, birthdayPercent] = await Promise.all([
     requireStaff(),
     supabase.from("clients").select("*, cards(code, status)").eq("id", id).maybeSingle(),
     supabase
@@ -32,6 +33,7 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
       .eq("client_id", id)
       .order("created_at", { ascending: false })
       .limit(HISTORY_LIMIT),
+    getBirthdayPercent(supabase, id),
   ]);
   if (clientResult.error) throw clientResult.error;
   if (visitsResult.error) throw visitsResult.error;
@@ -71,6 +73,7 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
               clientId={client.id}
               rewardReady={remaining === 0}
               rewardLabel={business.reward_label}
+              birthdayPercent={birthdayPercent}
             />
           )}
         </section>
@@ -127,7 +130,7 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
                         "1 café"
                       ) : (
                         <>
-                          Récompense offerte
+                          {visit.type === "birthday_offer" ? "Offre d'anniversaire" : "Récompense offerte"}
                           <Gift className="size-7 rounded-md bg-brand-yellow p-1.5" aria-hidden />
                         </>
                       )}

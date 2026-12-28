@@ -167,7 +167,11 @@ export default async function DashboardPage() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{visit.client.display_name}</span>
                         <span className="block text-sm text-muted-foreground">
-                          {isStamp ? "1 café" : "Récompense offerte"}
+                          {isStamp
+                            ? "1 café"
+                            : visit.type === "birthday_offer"
+                              ? "Offre d'anniversaire"
+                              : "Récompense offerte"}
                         </span>
                       </span>
                       <span className="shrink-0 text-sm text-muted-foreground">

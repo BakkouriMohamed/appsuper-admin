@@ -6,9 +6,11 @@ import { LoyaltyButtons } from "@/components/loyalty-buttons";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
 import { QrCode } from "@/components/qr-code";
+import { birthdayMessage } from "@/config/birthday";
 import { MESSAGE_VISIBLE_DAYS } from "@/config/cards";
 import { getCardTheme } from "@/config/themes";
 import { getStaff } from "@/lib/auth";
+import { getBirthdayPercent } from "@/lib/birthday-offers";
 import { siteUrl } from "@/lib/env";
 import { plural } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -93,15 +95,18 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   }
 
   const isCafeStaff = staff?.business.id === card.business_id;
-  const [messages, pushKey] = isCafeStaff
-    ? [[], null]
-    : await Promise.all([
-        getMessages(card.client_id),
-        getPushPublicKey().catch((error) => {
+  const [birthdayPercent, messages, pushKey] = await Promise.all([
+    getBirthdayPercent(createAdminClient(), card.client_id),
+    isCafeStaff ? [] : getMessages(card.client_id),
+    isCafeStaff
+      ? null
+      : getPushPublicKey().catch((error) => {
           console.error(error);
           return null;
         }),
-      ]);
+  ]);
+  const birthday =
+    birthdayPercent !== null ? birthdayMessage(card.business_name, birthdayPercent, null) : null;
   const theme = getCardTheme(card.business_slug);
   const remaining = Math.max(card.stamps_required - card.stamps, 0);
 
@@ -139,6 +144,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
               cardCode={card.code}
               rewardReady={remaining === 0}
               rewardLabel={card.reward_label}
+              birthdayPercent={birthdayPercent}
             />
             <Link
               href={`/clients/${card.client_id}`}
@@ -150,6 +156,15 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
         ) : (
           <>
             <LiveRefresh />
+            {birthday && (
+              <section
+                className="grid gap-1 rounded-panel p-5"
+                style={{ background: theme.accent, color: theme.onAccent }}
+              >
+                <h2 className="text-2xl leading-tight">{birthday.title}</h2>
+                <p>{birthday.body}</p>
+              </section>
+            )}
             {pushKey && <PushToggle code={card.code} cafe={card.business_name} publicKey={pushKey} />}
             {messages.length > 0 && (
               <section aria-label={`Messages de ${card.business_name}`} className="grid gap-3">

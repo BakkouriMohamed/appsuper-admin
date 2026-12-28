@@ -10,6 +10,8 @@ const REASONS: Record<string, string> = {
   card_inactive: "Cette carte n'est plus active.",
   reward_ready: "La récompense est prête : utilise-la avant d'ajouter un café.",
   not_enough_stamps: "Il n'y a pas encore assez de cafés pour la récompense.",
+  no_birthday_offer: "Ce client n'a pas d'offre d'anniversaire aujourd'hui.",
+  birthday_offer_used: "L'offre d'anniversaire a déjà été utilisée.",
   same_card: "C'est déjà la carte de ce client.",
   card_used: "Cette carte est déjà utilisée ou désactivée. Prends-en une autre.",
 };

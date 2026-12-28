@@ -82,7 +82,10 @@ export async function patch(resource: Resource, body: Body) {
 }
 
 /** Message au dos de la carte, avec une notification sur le téléphone (3 par carte et par 24 h au maximum). */
-export async function addMessage(objectId: string, message: { id: string; header: string; body: string }) {
+export async function addMessage(
+  objectId: string,
+  message: { id: string; header: string; body: string; displayInterval?: { end: { date: string } } },
+) {
   await assertOk(
     await request("POST", `loyaltyObject/${objectId}/addMessage`, {
       message: { ...message, messageType: "TEXT_AND_NOTIFY" },

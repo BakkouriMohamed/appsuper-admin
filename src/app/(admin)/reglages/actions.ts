@@ -37,6 +37,29 @@ export async function updateSettings(_: ActionState, formData: FormData): Promis
   return { ok: true, message: "Réglages enregistrés." };
 }
 
+const birthdaySettingsSchema = z.object({
+  birthday_enabled: z.literal("on").optional().transform(Boolean),
+  birthday_percent: z.coerce
+    .number("Écris un pourcentage.")
+    .int("Écris un nombre entier.")
+    .min(1, "La remise minimum est de 1 %.")
+    .max(100, "La remise maximum est de 100 %."),
+});
+
+export async function updateBirthdaySettings(_: ActionState, formData: FormData): Promise<ActionState> {
+  const { business } = await requireOwner();
+  const parsed = birthdaySettingsSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.from("businesses").update(parsed.data).eq("id", business.id);
+  if (error) return { ok: false, message: GENERIC_ERROR };
+  refresh();
+  return {
+    ok: true,
+    message: parsed.data.birthday_enabled ? "Offre d'anniversaire activée." : "Offre d'anniversaire coupée.",
+  };
+}
+
 const staffSchema = z.object({
   email: z.email("L'email n'est pas valide."),
   password: z.string().min(8, "Le mot de passe doit avoir au moins 8 caractères.").max(72),

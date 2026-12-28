@@ -8,7 +8,7 @@ import type { PushSubscriptionInput } from "./subscription";
 // Notifications du navigateur (Web Push), sans Google Wallet ni application.
 
 const MAX_DEVICES = 5;
-const DAY_SECONDS = 24 * 60 * 60;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 type Keys = { publicKey: string; privateKey: string };
 let cachedKeys: Keys | undefined;
@@ -83,8 +83,15 @@ export const sendWelcome = (clientId: string, cafe: string) =>
 
 export type PushMessage = { id: string; title: string; body: string };
 
-/** Envoie la notification sur les appareils abonnés et renvoie les clients prévenus. */
-export async function sendPush(clientIds: string[], message: PushMessage): Promise<Set<string>> {
+/**
+ * Envoie la notification sur les appareils abonnés et renvoie les clients prévenus.
+ * Un téléphone éteint jusqu'à `expiresAt` ne la reçoit pas : une offre du jour n'a plus de sens le lendemain.
+ */
+export async function sendPush(
+  clientIds: string[],
+  message: PushMessage,
+  expiresAt = new Date(Date.now() + DAY_MS),
+): Promise<Set<string>> {
   try {
     const devices = await readDevices(clientIds);
     if (devices.length === 0) return new Set();
@@ -95,8 +102,7 @@ export async function sendPush(clientIds: string[], message: PushMessage): Promi
           { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
           JSON.stringify({ ...message, url: `/c/${device.code}` }),
           {
-            // Une offre du jour n'a plus de sens le lendemain.
-            TTL: DAY_SECONDS,
+            TTL: Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000)),
             urgency: "high",
             timeout: 10_000,
             // Les services de notification exigent une adresse https.

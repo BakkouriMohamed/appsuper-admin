@@ -23,16 +23,36 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "businesses": {
+            "birthday_offers": {
                   Row: {
-                    "card_prefix": string,"created_at": string,"id": string,"last_card_number": number,"last_client_number": number,"name": string,"reward_label": string,"slug": string,"stamp_cooldown_minutes": number,"stamps_required": number,"suspended_at": string | null
+                    "client_id": string,"created_at": string,"expires_at": string,"id": string,"notified_at": string | null,"offer_day": string,"percent": number,"redeemed_at": string | null,"redeemed_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "card_prefix": string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name": string,"reward_label"?: string,"slug": string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
+                    "client_id": string,"created_at"?: string,"expires_at": string,"id"?: string,"notified_at"?: string | null,"offer_day": string,"percent": number,"redeemed_at"?: string | null,"redeemed_by"?: string | null
                   }
                   Update: {
-                    "card_prefix"?: string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name"?: string,"reward_label"?: string,"slug"?: string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
+                    "client_id"?: string,"created_at"?: string,"expires_at"?: string,"id"?: string,"notified_at"?: string | null,"offer_day"?: string,"percent"?: number,"redeemed_at"?: string | null,"redeemed_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "birthday_offers_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"businesses": {
+                  Row: {
+                    "birthday_enabled": boolean,"birthday_percent": number,"card_prefix": string,"created_at": string,"id": string,"last_card_number": number,"last_client_number": number,"name": string,"reward_label": string,"slug": string,"stamp_cooldown_minutes": number,"stamps_required": number,"suspended_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "birthday_enabled"?: boolean,"birthday_percent"?: number,"card_prefix": string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name": string,"reward_label"?: string,"slug": string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
+                  }
+                  Update: {
+                    "birthday_enabled"?: boolean,"birthday_percent"?: number,"card_prefix"?: string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name"?: string,"reward_label"?: string,"slug"?: string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
                   }
                   Relationships: [
                     
@@ -268,6 +288,11 @@ isOneToOne: false
               "card_code": string,"created_at": string,"display_name": string,"first_name": string,"id": string,"last_visit_at": string,"number": number,"phone": string,"recent_visits": number,"stamps": number,"total_visits": number
             }[]
                            },
+"create_birthday_offers":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "business_name": string,"client_id": string,"expires_at": string,"first_name": string,"offer_id": string,"percent": number,"wallet_object_id": string
+            }[]
+                           },
 "create_business":
 { Args: { "p_card_prefix": string,"p_name": string,"p_owner_email": string,"p_owner_id": string,"p_reward_label": string,"p_slug": string,"p_stamps_required": number }; Returns: Json
                            },
@@ -298,11 +323,14 @@ isOneToOne: false
 "random_card_suffix":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"redeem_birthday_offer":
+{ Args: { "p_card_code"?: string,"p_client_id": string }; Returns: Json
+                           },
 "redeem_reward":
 { Args: { "p_card_code"?: string,"p_client_id": string }; Returns: Json
                            },
 "register_client":
-{ Args: { "p_first_name": string,"p_phone": string,"p_slug": string }; Returns: Json
+{ Args: { "p_birthday"?: string,"p_first_name": string,"p_phone": string,"p_slug": string }; Returns: Json
                            },
 "rename_client":
 { Args: { "p_birthday"?: string,"p_client_id": string,"p_first_name": string }; Returns: Json

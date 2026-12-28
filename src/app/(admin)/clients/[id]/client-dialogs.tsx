@@ -2,6 +2,7 @@
 
 import { CreditCard, Pencil, QrCode } from "lucide-react";
 import { useActionState, useState } from "react";
+import { BirthdayFields } from "@/components/birthday-fields";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
@@ -108,12 +109,7 @@ export function RenameDialog({
         maxLength={60}
         autoComplete="off"
       />
-      <Field
-        label="Date d'anniversaire (facultatif)"
-        name="birthday"
-        type="date"
-        defaultValue={birthday ?? ""}
-      />
+      <BirthdayFields defaultValue={birthday} />
     </FormDialog>
   );
 }

@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useSyncExternalStore } from "react";
+import { BirthdayFields } from "@/components/birthday-fields";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
+import { formatDiscount } from "@/config/birthday";
 import type { ActionState } from "@/lib/action-result";
 import { needsHomeScreen, requestSubscription, supportsPush } from "@/lib/push/browser";
 
@@ -28,11 +30,14 @@ async function addSubscription(formData: FormData, publicKey: string) {
 export function JoinForm({
   cafe,
   pushKey,
+  birthdayPercent,
   action,
   colors,
 }: {
   cafe: string;
   pushKey: string | null;
+  /** Null si le café a coupé l'offre d'anniversaire : la date n'est alors pas demandée. */
+  birthdayPercent: number | null;
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   colors: { background: string; color: string };
 }) {
@@ -62,11 +67,16 @@ export function JoinForm({
         placeholder="06 12 34 56 78"
         required
       />
+      {birthdayPercent !== null && (
+        <BirthdayFields
+          hint={`Reçois ${formatDiscount(birthdayPercent)} sur une boisson le jour de ton anniversaire.`}
+        />
+      )}
       <label className="flex min-h-11 items-start gap-3 text-sm">
         <input type="checkbox" name="consent" required className="mt-0.5 size-5 shrink-0 accent-primary" />
         <span>
-          J&apos;accepte que {cafe} utilise mon prénom et mon numéro pour gérer ma carte et m&apos;envoyer ses
-          offres sur cette carte.
+          J&apos;accepte que {cafe} utilise ces informations pour gérer ma carte et m&apos;envoyer ses offres
+          sur cette carte.
         </span>
       </label>
       {pushKey && canSubscribe && (

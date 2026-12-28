@@ -1,12 +1,13 @@
 "use client";
 
-import { Gift, ScanLine, TriangleAlert } from "lucide-react";
+import { Cake, Gift, ScanLine, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import QrScanner from "qr-scanner";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { redeemReward } from "@/app/loyalty-actions";
+import { redeemBirthdayOffer, redeemReward } from "@/app/loyalty-actions";
 import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
 import { Button } from "@/components/ui/button";
+import { formatDiscount } from "@/config/birthday";
 import { GENERIC_ERROR } from "@/lib/action-result";
 import { scanCard, type ScanResult } from "./actions";
 
@@ -29,6 +30,19 @@ export function CardScanner() {
         ok: state?.ok ?? false,
         message: state?.message ?? GENERIC_ERROR,
         card: state?.ok ? { ...card, stamps: 0 } : card,
+      });
+    });
+  }
+
+  function handleBirthday(card: NonNullable<ScanResult["card"]>) {
+    startTransition(async () => {
+      const state = await redeemBirthdayOffer({ clientId: card.clientId, cardCode: card.code }).catch(
+        () => null,
+      );
+      setResult({
+        ok: state?.ok ?? false,
+        message: state?.message ?? GENERIC_ERROR,
+        card: state?.ok ? { ...card, birthdayPercent: null } : card,
       });
     });
   }
@@ -63,6 +77,17 @@ export function CardScanner() {
           className="h-auto min-h-16 bg-brand-yellow text-lg whitespace-normal text-foreground hover:bg-[#FFC75C]"
         >
           <Gift className="size-6" aria-hidden /> Donner la récompense : {card.reward}
+        </Button>
+      )}
+      {card && card.birthdayPercent !== null && (
+        <Button
+          variant="outline"
+          onClick={() => handleBirthday(card)}
+          disabled={pending}
+          className="h-auto min-h-16 text-lg whitespace-normal"
+        >
+          <Cake className="size-6" aria-hidden /> Anniversaire : utiliser{" "}
+          {formatDiscount(card.birthdayPercent)}
         </Button>
       )}
       <Button onClick={() => setResult(null)} disabled={pending} className="h-16 text-lg">

@@ -138,3 +138,24 @@ export async function sendNotification(notification: WalletNotification): Promis
     return 0;
   }
 }
+
+/** Prévient un seul client par sa carte Google Wallet. Le message disparaît de la carte à `expiresAt`. */
+export async function notifyWalletCard(
+  walletObjectId: string,
+  { id, title, body }: { id: string; title: string; body: string },
+  expiresAt: Date,
+): Promise<boolean> {
+  if (!walletConfig()) return false;
+  try {
+    await addMessage(walletObjectId, {
+      id,
+      header: title,
+      body,
+      displayInterval: { end: { date: expiresAt.toISOString() } },
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+}

@@ -4,12 +4,12 @@ import { refresh } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { GENERIC_ERROR, toActionState, type ActionState } from "@/lib/action-result";
+import { birthdaySchema } from "@/lib/birthday";
 import { createClient } from "@/lib/supabase/server";
 import { syncWalletCard } from "@/lib/wallet";
 
 const renameSchema = z.object({
   first_name: z.string().trim().max(60, "Le prénom est trop long."),
-  birthday: z.union([z.literal(""), z.iso.date("La date n'est pas valide.")]),
 });
 
 export async function renameClient(
@@ -17,13 +17,16 @@ export async function renameClient(
   _: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const parsed = renameSchema.safeParse(Object.fromEntries(formData));
+  const values = Object.fromEntries(formData);
+  const parsed = renameSchema.safeParse(values);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const birthday = birthdaySchema.safeParse(values);
+  if (!birthday.success) return { ok: false, message: birthday.error.issues[0].message };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("rename_client", {
     p_client_id: clientId,
     p_first_name: parsed.data.first_name,
-    p_birthday: parsed.data.birthday || undefined,
+    p_birthday: birthday.data,
   });
   if (error) return { ok: false, message: GENERIC_ERROR };
   const result = toActionState(data, "Client enregistré.");
