@@ -55,6 +55,10 @@ export async function joinCafe(slug: string, _: ActionState, formData: FormData)
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const birthday = birthdaySchema.safeParse(values);
   if (!birthday.success) return { ok: false, message: birthday.error.issues[0].message };
+  // Le champ n'est pas dans le formulaire si le café a coupé l'offre d'anniversaire.
+  if ("birthday_day" in values && !birthday.data) {
+    return { ok: false, message: "Choisis le jour et le mois de ton anniversaire." };
+  }
 
   const { data, error } = await createAdminClient().rpc("register_client", {
     p_slug: slug,

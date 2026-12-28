@@ -69,6 +69,7 @@ export function JoinForm({
       />
       {birthdayPercent !== null && (
         <BirthdayFields
+          required
           hint={`Reçois ${formatDiscount(birthdayPercent)} sur une boisson le jour de ton anniversaire.`}
         />
       )}

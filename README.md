@@ -90,7 +90,7 @@ Page **Messages** (gérant) : choisis un groupe ou un client, écris le message 
 
 Chaque matin, entre 9 h et 11 h (heure du Maroc), Vercel appelle `/api/anniversaires`. Le site crée une offre d'un jour pour les clients dont c'est l'anniversaire et envoie la notification, sans action du gérant.
 
-- Le client donne le jour et le mois à l'inscription (facultatif). Le gérant peut aussi les ajouter dans la fiche du client.
+- Le client donne le jour et le mois à l'inscription (obligatoire tant que l'offre est activée). Le gérant peut aussi les ajouter dans la fiche du client.
 - L'offre s'affiche sur la carte web jusqu'à minuit. L'équipe la valide depuis **Scanner** ou la fiche du client, une seule fois.
 - Le gérant l'active, la coupe et choisit le pourcentage dans **Réglages**.
 - Le site passe 3 fois (9 h, 10 h, 11 h) pour rattraper un envoi raté. Un client déjà prévenu ne reçoit rien de plus.

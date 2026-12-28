@@ -20,7 +20,7 @@ const YEAR = 2000;
 
 /**
  * Jour et mois choisis dans un formulaire (voir BirthdayFields), sous la forme 2000-MM-JJ pour la base.
- * Les deux vides : le client ne veut pas donner sa date.
+ * Les deux vides : pas de date. L'inscription la refuse, la fiche du client l'accepte.
  */
 export const birthdaySchema = z
   .object({ birthday_day: z.string().default(""), birthday_month: z.string().default("") })
