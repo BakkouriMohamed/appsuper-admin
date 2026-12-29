@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="relative isolate flex min-h-dvh items-center justify-center bg-primary p-4">
       <CounterScene className="fixed inset-0 -z-10 size-full" />
       <div className="grid w-full max-w-sm gap-6 rounded-panel bg-card p-6 shadow-2xl sm:p-8">
-        <Logo className="mx-auto h-14 text-primary" />
+        <Logo stacked className="mx-auto h-36 text-primary" />
         <div className="grid gap-2 text-center">
           <h1 className="text-3xl leading-none">Connexion</h1>
           <p className="text-muted-foreground">Espace réservé au personnel du café.</p>

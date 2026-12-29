@@ -5,7 +5,7 @@ import Link from "next/link";
 import QrScanner from "qr-scanner";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { redeemBirthdayOffer, redeemReward } from "@/app/loyalty-actions";
-import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
+import { LoyaltyBeans, CoffeeCount } from "@/components/loyalty-beans";
 import { Button } from "@/components/ui/button";
 import { formatDiscount } from "@/config/birthday";
 import { GENERIC_ERROR } from "@/lib/action-result";
@@ -61,20 +61,20 @@ export function CardScanner() {
         <p className={ok ? "text-lg font-medium text-primary" : "font-medium text-[#6B4300]"}>{message}</p>
       </div>
       {card && (
-        <LoyaltyStar
+        <LoyaltyBeans
           stamps={card.stamps}
           required={card.required}
           justAdded={ok && card.stamps > 0}
           className="mx-auto w-full max-w-64"
         >
-          <StarCount stamps={card.stamps} required={card.required} />
-        </LoyaltyStar>
+          <CoffeeCount stamps={card.stamps} required={card.required} />
+        </LoyaltyBeans>
       )}
       {card && rewardReady && (
         <Button
           onClick={() => handleRedeem(card)}
           disabled={pending}
-          className="h-auto min-h-16 bg-brand-yellow text-lg whitespace-normal text-foreground hover:bg-[#FFC75C]"
+          className="h-auto min-h-16 bg-brand-caramel text-lg whitespace-normal text-foreground hover:bg-[#EDAE5C]"
         >
           <Gift className="size-6" aria-hidden /> Donner la récompense : {card.reward}
         </Button>
@@ -139,7 +139,7 @@ function Camera({ onScan, checking }: { onScan: (text: string) => void; checking
         {!failed && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-[16%] rounded-panel border-4 border-brand-yellow"
+            className="pointer-events-none absolute inset-[16%] rounded-panel border-4 border-brand-caramel"
           />
         )}
         {(failed || checking) && (

@@ -49,14 +49,14 @@ export function NavLinks({ isOwner }: { isOwner: boolean }) {
                 "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand-cream",
                 "md:min-h-11 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-base",
                 isScanner
-                  ? "font-medium text-brand-cream md:min-h-14 md:bg-brand-yellow md:text-foreground md:hover:bg-[#FFC75C]"
+                  ? "font-medium text-brand-cream md:min-h-14 md:bg-brand-caramel md:text-foreground md:hover:bg-[#EDAE5C]"
                   : active
                     ? "bg-brand-cream font-medium text-primary"
                     : "text-brand-cream hover:bg-white/10",
               )}
             >
               {isScanner ? (
-                <span className="-mt-9 flex size-15 items-center justify-center rounded-full bg-brand-yellow text-foreground ring-6 ring-primary md:mt-0 md:size-auto md:bg-transparent md:ring-0">
+                <span className="-mt-9 flex size-15 items-center justify-center rounded-full bg-brand-caramel text-foreground ring-6 ring-primary md:mt-0 md:size-auto md:bg-transparent md:ring-0">
                   <Icon className="size-7 md:size-6" aria-hidden />
                 </span>
               ) : (

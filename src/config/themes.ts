@@ -3,9 +3,9 @@ type CardTheme = { background: string; card: string; accent: string; onAccent: s
 
 const DEFAULT_THEME: CardTheme = {
   background: "#E7EFE9",
-  card: "#1F6650",
-  accent: "#F2B33D",
-  onAccent: "#0F3A2D",
+  card: "#11553C",
+  accent: "#E39A3F",
+  onAccent: "#0C3426",
 };
 
 const THEMES: Record<string, CardTheme> = {

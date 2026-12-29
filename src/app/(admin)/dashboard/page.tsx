@@ -1,7 +1,7 @@
 import { Coffee, Gift, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LoyaltyStar } from "@/components/loyalty-star";
+import { LoyaltyBeans } from "@/components/loyalty-beans";
 import { SegmentBadge } from "@/components/segment-badge";
 import { SEGMENT_KEYS, SEGMENTS } from "@/config/segments";
 import { requireStaff } from "@/lib/auth";
@@ -14,12 +14,12 @@ export const metadata: Metadata = { title: "Accueil" };
 
 /** Un client est « tout près » quand il lui manque ce nombre de cafés, ou moins. */
 const CLOSE_TO_REWARD = 2;
-const STARS_ON_COUNTER = 6;
+const BEANS_ON_COUNTER = 6;
 
 const ON_WALL = {
   filled: "var(--brand-cream)",
-  empty: "#3A7D67",
-  ready: "var(--brand-yellow)",
+  empty: "#2F705A",
+  ready: "var(--brand-caramel)",
 };
 
 function counterTitle(ready: number, close: number) {
@@ -50,18 +50,18 @@ export default async function DashboardPage() {
     <>
       <h1 className="text-4xl leading-none sm:text-5xl">{business.name}</h1>
 
-      {/* Le comptoir : les étoiles des clients posées dessus, la plus remplie en premier. */}
-      <section className="overflow-hidden rounded-panel bg-primary text-brand-cream [--star-gap:var(--primary)]">
+      {/* Le comptoir : les cartes des clients posées dessus, la plus remplie en premier. */}
+      <section className="overflow-hidden rounded-panel bg-primary text-brand-cream [--bean-gap:var(--primary)]">
         <div className="grid gap-1 px-5 pt-6 sm:px-8 sm:pt-8">
           <h2 className="text-3xl leading-none text-balance sm:text-4xl">{counterTitle(ready, close)}</h2>
           {started.length === 0 && (
             <p className="max-w-prose text-brand-cream/85">
-              Scanne la carte d&apos;un client : son étoile apparaît ici dès son premier café.
+              Scanne la carte d&apos;un client : sa carte apparaît ici dès son premier café.
             </p>
           )}
         </div>
         <ul className="grid min-h-28 grid-cols-3 items-end gap-x-2 gap-y-6 px-3 pt-7 sm:px-6 lg:grid-cols-6">
-          {started.slice(0, STARS_ON_COUNTER).map((client, i) => {
+          {started.slice(0, BEANS_ON_COUNTER).map((client, i) => {
             const missing = required - client.stamps;
             return (
               <li key={client.id} className={cn("min-w-0", i >= 3 && "hidden lg:block")}>
@@ -71,9 +71,9 @@ export default async function DashboardPage() {
                 >
                   <span className="w-full truncate font-medium">{client.display_name}</span>
                   <span className="text-sm text-brand-cream/85">
-                    {missing <= 0 ? "Étoile pleine" : `Encore ${plural(missing, "café")}`}
+                    {missing <= 0 ? "Carte pleine" : `Encore ${plural(missing, "café")}`}
                   </span>
-                  <LoyaltyStar
+                  <LoyaltyBeans
                     stamps={client.stamps}
                     required={required}
                     colors={ON_WALL}
@@ -160,7 +160,7 @@ export default async function DashboardPage() {
                       <Icon
                         className={cn(
                           "size-9 shrink-0 rounded-lg p-2",
-                          isStamp ? "bg-secondary text-primary" : "bg-brand-yellow",
+                          isStamp ? "bg-secondary text-primary" : "bg-brand-caramel",
                         )}
                         aria-hidden
                       />

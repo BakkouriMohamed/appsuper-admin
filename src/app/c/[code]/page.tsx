@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GoogleWalletButton } from "@/components/google-wallet-button";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
 import { LiveRefresh } from "@/components/live-refresh";
-import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
+import { LoyaltyBeans, CoffeeCount } from "@/components/loyalty-beans";
 import { QrCode } from "@/components/qr-code";
 import { birthdayMessage } from "@/config/birthday";
 import { MESSAGE_VISIBLE_DAYS } from "@/config/cards";
@@ -115,17 +115,17 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
       <div className="mx-auto grid max-w-md gap-5">
         <section
           className="grid gap-4 rounded-panel p-6 text-center text-white"
-          style={{ background: theme.card, "--star-gap": theme.card } as React.CSSProperties}
+          style={{ background: theme.card, "--bean-gap": theme.card } as React.CSSProperties}
         >
           <h1 className="text-4xl leading-none text-balance">{card.business_name}</h1>
-          <LoyaltyStar
+          <LoyaltyBeans
             stamps={card.stamps}
             required={card.stamps_required}
             colors={{ filled: theme.accent, empty: "rgb(255 255 255 / 0.16)", ready: theme.accent }}
             className="mx-auto w-full max-w-72"
           >
-            <StarCount stamps={card.stamps} required={card.stamps_required} />
-          </LoyaltyStar>
+            <CoffeeCount stamps={card.stamps} required={card.stamps_required} />
+          </LoyaltyBeans>
           <p className="text-xl font-medium text-balance">
             {remaining === 0
               ? `Récompense prête : ${card.reward_label}`

@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
-import { LoyaltyStar } from "@/components/loyalty-star";
+import { LoyaltyBeans } from "@/components/loyalty-beans";
 import { PageHeader } from "@/components/page-header";
 import { SegmentBadge } from "@/components/segment-badge";
 import { Button } from "@/components/ui/button";
@@ -102,7 +102,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
                 href={`/clients/${client.id}`}
                 className="flex items-center gap-4 px-4 py-3 hover:bg-muted sm:px-6"
               >
-                <LoyaltyStar stamps={client.stamps} required={business.stamps_required} className="w-13" />
+                <LoyaltyBeans stamps={client.stamps} required={business.stamps_required} className="w-13" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-medium">{client.display_name}</p>
                   <p className="text-sm text-muted-foreground">

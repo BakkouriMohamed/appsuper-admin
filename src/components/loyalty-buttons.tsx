@@ -41,7 +41,7 @@ export function LoyaltyButtons({
           <Button
             type="submit"
             disabled={pending}
-            className="h-auto min-h-24 w-full flex-col gap-1 rounded-xl bg-brand-yellow font-heading text-3xl font-normal whitespace-normal text-foreground hover:bg-[#FFC75C]"
+            className="h-auto min-h-24 w-full flex-col gap-1 rounded-xl bg-brand-caramel font-heading text-3xl font-normal whitespace-normal text-foreground hover:bg-[#EDAE5C]"
           >
             <span className="flex items-center gap-2">
               <Gift className="size-7" aria-hidden />

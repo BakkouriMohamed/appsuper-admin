@@ -19,7 +19,7 @@ export const SEGMENTS = {
   relancer: {
     label: "À relancer",
     rule: `Pas venus depuis ${SEGMENT_RULES.inactiveAfterDays} jours.`,
-    swatch: "bg-brand-yellow",
+    swatch: "bg-brand-caramel",
   },
   rares: {
     label: "Rares",

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
-import { LoyaltyStar, StarCount } from "@/components/loyalty-star";
+import { LoyaltyBeans, CoffeeCount } from "@/components/loyalty-beans";
 import { QrCode } from "@/components/qr-code";
 import { PageHeader } from "@/components/page-header";
 import { requireStaff } from "@/lib/auth";
@@ -56,16 +56,16 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-8">
         <section className="grid gap-5 rounded-panel bg-card p-5 sm:p-6">
-          <LoyaltyStar
+          <LoyaltyBeans
             stamps={client.stamps}
             required={business.stamps_required}
             className="mx-auto w-full max-w-56 sm:max-w-72"
           >
-            <StarCount stamps={client.stamps} required={business.stamps_required} />
-          </LoyaltyStar>
+            <CoffeeCount stamps={client.stamps} required={business.stamps_required} />
+          </LoyaltyBeans>
           <p className="text-center text-lg">
             {remaining === 0
-              ? `Étoile pleine : ${business.reward_label}`
+              ? `Carte pleine : ${business.reward_label}`
               : `Encore ${plural(remaining, "café")} avant : ${business.reward_label}`}
           </p>
           {activeCard && (
@@ -131,7 +131,7 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
                       ) : (
                         <>
                           {visit.type === "birthday_offer" ? "Offre d'anniversaire" : "Récompense offerte"}
-                          <Gift className="size-7 rounded-md bg-brand-yellow p-1.5" aria-hidden />
+                          <Gift className="size-7 rounded-md bg-brand-caramel p-1.5" aria-hidden />
                         </>
                       )}
                     </span>

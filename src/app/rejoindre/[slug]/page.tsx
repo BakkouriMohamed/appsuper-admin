@@ -1,7 +1,7 @@
 import { Gift } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { LoyaltyStar } from "@/components/loyalty-star";
+import { LoyaltyBeans } from "@/components/loyalty-beans";
 import { getCardTheme } from "@/config/themes";
 import { plural } from "@/lib/format";
 import { getRememberedCard } from "@/lib/public-card";
@@ -45,7 +45,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
     <main className="flex min-h-dvh flex-col" style={{ background: theme.card }}>
       <header
         className="mx-auto grid w-full max-w-md grid-cols-[1fr_auto] items-center gap-4 px-6 py-8 text-white"
-        style={{ "--star-gap": theme.card } as React.CSSProperties}
+        style={{ "--bean-gap": theme.card } as React.CSSProperties}
       >
         <div className="grid gap-3">
           <h1 className="text-4xl leading-none text-balance">{business.name}</h1>
@@ -53,15 +53,15 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[slug]"
             {plural(business.stamps_required, "café acheté", "cafés achetés")}&nbsp;: {business.reward_label}
           </p>
         </div>
-        {/* L'étoile pleine : ce que le client va gagner. */}
-        <LoyaltyStar
+        {/* La carte pleine : ce que le client va gagner. */}
+        <LoyaltyBeans
           stamps={business.stamps_required}
           required={business.stamps_required}
           colors={{ filled: theme.accent, empty: theme.accent, ready: theme.accent }}
           className="w-32"
         >
           <Gift className="size-8" />
-        </LoyaltyStar>
+        </LoyaltyBeans>
       </header>
       <section className="flex-1 rounded-t-panel bg-card px-6 pt-8 pb-10">
         <div className="mx-auto grid max-w-md gap-6">
