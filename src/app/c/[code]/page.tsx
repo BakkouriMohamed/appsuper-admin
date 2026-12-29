@@ -4,15 +4,14 @@ import Link from "next/link";
 import { GoogleWalletButton } from "@/components/google-wallet-button";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
 import { LiveRefresh } from "@/components/live-refresh";
-import { LoyaltyBeans, CoffeeCount } from "@/components/loyalty-beans";
+import { LoyaltyCard } from "@/components/loyalty-card";
 import { QrCode } from "@/components/qr-code";
+import { CARD_PAGE_BACKGROUND, toCardDesign } from "@/config/card-designs";
 import { birthdayMessage } from "@/config/birthday";
 import { MESSAGE_VISIBLE_DAYS } from "@/config/cards";
-import { getCardTheme } from "@/config/themes";
 import { getStaff } from "@/lib/auth";
 import { getBirthdayPercent } from "@/lib/birthday-offers";
 import { siteUrl } from "@/lib/env";
-import { plural } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPushPublicKey } from "@/lib/push";
 import { isWalletEnabled } from "@/lib/wallet";
@@ -52,6 +51,18 @@ async function openCard(code: string): Promise<OpenedCard> {
   const { data, error } = await createAdminClient().rpc("open_card", { p_code: code });
   if (error) throw error;
   return data as OpenedCard;
+}
+
+/** Le dessin choisi par le gérant dans les Réglages. */
+async function getCardDesign(businessId: string) {
+  const { data, error } = await createAdminClient()
+    .from("businesses")
+    .select("card_design")
+    .eq("id", businessId)
+    .maybeSingle();
+  // La carte doit s'ouvrir au comptoir même sans ce réglage : elle prend le dessin par défaut.
+  if (error) console.error(error);
+  return toCardDesign(data?.card_design);
 }
 
 /** Derniers messages du café pour ce client. */
@@ -95,7 +106,8 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   }
 
   const isCafeStaff = staff?.business.id === card.business_id;
-  const [birthdayPercent, messages, pushKey] = await Promise.all([
+  const [design, birthdayPercent, messages, pushKey] = await Promise.all([
+    getCardDesign(card.business_id),
     getBirthdayPercent(createAdminClient(), card.client_id),
     isCafeStaff ? [] : getMessages(card.client_id),
     isCafeStaff
@@ -107,38 +119,22 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   ]);
   const birthday =
     birthdayPercent !== null ? birthdayMessage(card.business_name, birthdayPercent, null) : null;
-  const theme = getCardTheme(card.business_slug);
   const remaining = Math.max(card.stamps_required - card.stamps, 0);
+  const cardData = {
+    cafe: card.business_name,
+    client: card.display_name,
+    code: publicCode(card.code),
+    stamps: card.stamps,
+    required: card.stamps_required,
+    reward: card.reward_label,
+  };
 
   return (
-    <main className="min-h-dvh p-4" style={{ background: theme.background }}>
+    <main className="min-h-dvh p-4" style={{ background: CARD_PAGE_BACKGROUND[design] }}>
       <div className="mx-auto grid max-w-md gap-5">
-        <section
-          className="grid gap-4 rounded-panel p-6 text-center text-white"
-          style={{ background: theme.card, "--bean-gap": theme.card } as React.CSSProperties}
-        >
-          <h1 className="text-4xl leading-none text-balance">{card.business_name}</h1>
-          <LoyaltyBeans
-            stamps={card.stamps}
-            required={card.stamps_required}
-            colors={{ filled: theme.accent, empty: "rgb(255 255 255 / 0.16)", ready: theme.accent }}
-            className="mx-auto w-full max-w-72"
-          >
-            <CoffeeCount stamps={card.stamps} required={card.stamps_required} />
-          </LoyaltyBeans>
-          <p className="text-xl font-medium text-balance">
-            {remaining === 0
-              ? `Récompense prête : ${card.reward_label}`
-              : `Encore ${plural(remaining, "café")} avant : ${card.reward_label}`}
-          </p>
-          <div className="flex justify-between gap-4 text-sm opacity-85">
-            <p>{card.display_name}</p>
-            <p>{publicCode(card.code)}</p>
-          </div>
-        </section>
-
         {isCafeStaff ? (
           <>
+            <LoyaltyCard design={design} card={cardData} />
             <LoyaltyButtons
               clientId={card.client_id}
               cardCode={card.code}
@@ -156,50 +152,58 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
         ) : (
           <>
             <LiveRefresh />
-            {birthday && (
-              <section
-                className="grid gap-1 rounded-panel p-5"
-                style={{ background: theme.accent, color: theme.onAccent }}
-              >
-                <h2 className="text-2xl leading-tight">{birthday.title}</h2>
-                <p>{birthday.body}</p>
-              </section>
-            )}
-            {pushKey && <PushToggle code={card.code} cafe={card.business_name} publicKey={pushKey} />}
-            {messages.length > 0 && (
-              <section aria-label={`Messages de ${card.business_name}`} className="grid gap-3">
-                {messages.map((message) => (
-                  <article key={message.id} className="grid gap-1 rounded-panel bg-white p-5">
-                    <h2 className="text-xl leading-tight">{message.title}</h2>
-                    <p className="whitespace-pre-line">{message.body}</p>
-                  </article>
-                ))}
-              </section>
-            )}
-            {isWalletEnabled() && !isIphone && (
-              <div className="grid gap-2">
-                <GoogleWalletButton code={card.code} />
-                {wallet === "erreur" && (
-                  <p role="alert" className="text-center text-sm text-[#6B4300]">
-                    L&apos;ajout à Google Wallet n&apos;a pas marché. Réessaie, ou utilise cette page au
-                    comptoir.
-                  </p>
-                )}
-              </div>
-            )}
-            <section className="grid justify-items-center gap-3 rounded-panel bg-white p-5 text-center">
-              <QrCode
-                value={`${siteUrl()}/c/${card.code}`}
-                label="QR code de ta carte"
-                className="w-full max-w-52"
-              />
-              <p className="font-medium text-balance">Montre ce code au comptoir à chaque café.</p>
-              {isIphone && !pushKey && (
-                <p className="text-sm text-muted-foreground">
-                  Pour garder ta carte : touche Partager, puis «&nbsp;Sur l&apos;écran d&apos;accueil&nbsp;».
-                </p>
+            <LoyaltyCard
+              design={design}
+              card={cardData}
+              qr={
+                <>
+                  <QrCode
+                    value={`${siteUrl()}/c/${card.code}`}
+                    label="QR code de ta carte"
+                    className="w-full max-w-52"
+                  />
+                  <p className="font-medium text-balance">Montre ce code au comptoir à chaque café.</p>
+                  {isIphone && !pushKey && (
+                    <p className="text-sm text-muted-foreground">
+                      Pour garder ta carte : touche Partager, puis «&nbsp;Sur l&apos;écran
+                      d&apos;accueil&nbsp;».
+                    </p>
+                  )}
+                </>
+              }
+            >
+              {birthday && (
+                <section
+                  className="grid gap-1 rounded-panel p-5"
+                  style={{ background: "var(--brand-caramel)", color: "var(--foreground)" }}
+                >
+                  <h2 className="text-2xl leading-tight">{birthday.title}</h2>
+                  <p>{birthday.body}</p>
+                </section>
               )}
-            </section>
+              {pushKey && <PushToggle code={card.code} cafe={card.business_name} publicKey={pushKey} />}
+              {messages.length > 0 && (
+                <section aria-label={`Messages de ${card.business_name}`} className="grid gap-3">
+                  {messages.map((message) => (
+                    <article key={message.id} className="grid gap-1 rounded-panel bg-white p-5">
+                      <h2 className="text-xl leading-tight">{message.title}</h2>
+                      <p className="whitespace-pre-line">{message.body}</p>
+                    </article>
+                  ))}
+                </section>
+              )}
+              {isWalletEnabled() && !isIphone && (
+                <div className="grid gap-2">
+                  <GoogleWalletButton code={card.code} />
+                  {wallet === "erreur" && (
+                    <p role="alert" className="text-center text-sm text-[#6B4300]">
+                      L&apos;ajout à Google Wallet n&apos;a pas marché. Réessaie, ou utilise cette page au
+                      comptoir.
+                    </p>
+                  )}
+                </div>
+              )}
+            </LoyaltyCard>
             <Link
               href={`/login?next=${encodeURIComponent(`/c/${card.code}`)}`}
               className="py-3 text-center text-xs text-muted-foreground underline underline-offset-4"

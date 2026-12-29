@@ -8,6 +8,7 @@ import { requireOwner, requireStaff } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { syncBusinessCards } from "@/lib/wallet";
+import { CARD_DESIGN_IDS } from "@/config/card-designs";
 import { DEFAULT_SUGGESTIONS } from "@/config/suggestions";
 
 const settingsSchema = z.object({
@@ -58,6 +59,19 @@ export async function updateBirthdaySettings(_: ActionState, formData: FormData)
     ok: true,
     message: parsed.data.birthday_enabled ? "Offre d'anniversaire activée." : "Offre d'anniversaire coupée.",
   };
+}
+
+const cardDesignSchema = z.object({ card_design: z.enum(CARD_DESIGN_IDS, "Choisis une carte.") });
+
+export async function updateCardDesign(_: ActionState, formData: FormData): Promise<ActionState> {
+  const { business } = await requireOwner();
+  const parsed = cardDesignSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.from("businesses").update(parsed.data).eq("id", business.id);
+  if (error) return { ok: false, message: GENERIC_ERROR };
+  refresh();
+  return { ok: true, message: "Carte enregistrée. Tes clients la voient dès maintenant." };
 }
 
 const staffSchema = z.object({

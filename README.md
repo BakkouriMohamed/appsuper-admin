@@ -95,6 +95,13 @@ Chaque matin, entre 9 h et 11 h (heure du Maroc), Vercel appelle `/api/anniversa
 - Le site passe 3 fois (9 h, 10 h, 11 h) pour rattraper un envoi raté. Un client déjà prévenu ne reçoit rien de plus.
 - Rien à régler dans Vercel. Les horaires sont dans `vercel.json`, le texte dans `src/config/birthday.ts`.
 
+## Dessin de la carte de fidélité
+
+Le gérant choisit la carte de ses clients dans **Réglages**, parmi six dessins. La carte à tampons est celle par défaut.
+
+- Les dessins sont dans `src/components/loyalty-card.tsx`, leur liste dans `src/config/card-designs.ts`. Un nouveau dessin s'ajoute aussi dans la contrainte `card_design` de la table `businesses`.
+- Le choix change la carte web. L'image de Google Wallet reste la même.
+
 ## Préparer la plaque du comptoir
 
 Page **Cartes** : copie le lien, écris-le sur la plaque avec NFC Tools, et imprime le QR code pour les téléphones sans NFC.

@@ -47,3 +47,14 @@ export function Logo({
     </svg>
   );
 }
+
+/** Le symbole seul, dans un dessin SVG plus grand : centré sur 0,0, il tient dans un carré de 100 sur 100. */
+export function LogoSymbol({ leaf, reward, bean }: { leaf: string; reward: string; bean: string }) {
+  return (
+    <g transform="scale(0.1667) translate(-716 -368)">
+      <path d={STACKED.leaf} fill={leaf} />
+      <path d={STACKED.reward} fill={reward} />
+      <path d={STACKED.bean} fill={bean} />
+    </g>
+  );
+}

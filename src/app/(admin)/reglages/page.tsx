@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { LoyaltyCard } from "@/components/loyalty-card";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CARD_DESIGNS, CARD_PAGE_BACKGROUND, toCardDesign } from "@/config/card-designs";
 import { requireStaff } from "@/lib/auth";
 import { getSuggestions } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { AddStaffForm, BirthdayForm, RemoveStaffButton, SettingsForm } from "./settings-forms";
+import { CardDesignForm } from "./card-design-form";
 import { SuggestionsForm } from "./suggestions-form";
 
 export const metadata: Metadata = { title: "Réglages" };
@@ -43,6 +46,38 @@ export default async function SettingsPage() {
               </CardHeader>
               <CardContent>
                 <BirthdayForm business={business} />
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle>
+                  <h2 className="text-2xl">Carte de fidélité</h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDesignForm
+                  current={toCardDesign(business.card_design)}
+                  options={CARD_DESIGNS.map(({ id, name }) => ({
+                    id,
+                    name,
+                    background: CARD_PAGE_BACKGROUND[id],
+                    preview: (
+                      <LoyaltyCard
+                        design={id}
+                        preview
+                        card={{
+                          cafe: business.name,
+                          client: "Salma",
+                          code: `${business.card_prefix}-0001`,
+                          stamps: Math.floor(business.stamps_required * 0.65),
+                          required: business.stamps_required,
+                          reward: business.reward_label,
+                        }}
+                      />
+                    ),
+                  }))}
+                />
               </CardContent>
             </Card>
 
