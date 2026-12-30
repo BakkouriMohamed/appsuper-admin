@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"businesses": {
                   Row: {
-                    "birthday_enabled": boolean,"birthday_percent": number,"card_design": string,"card_prefix": string,"created_at": string,"id": string,"last_card_number": number,"last_client_number": number,"name": string,"reward_label": string,"slug": string,"stamp_cooldown_minutes": number,"stamps_required": number,"suspended_at": string | null
+                    "birthday_enabled": boolean,"birthday_percent": number,"card_colors": Json,"card_design": string,"card_prefix": string,"created_at": string,"id": string,"last_card_number": number,"last_client_number": number,"name": string,"reward_label": string,"slug": string,"stamp_cooldown_minutes": number,"stamps_required": number,"suspended_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "birthday_enabled"?: boolean,"birthday_percent"?: number,"card_design"?: string,"card_prefix": string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name": string,"reward_label"?: string,"slug": string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
+                    "birthday_enabled"?: boolean,"birthday_percent"?: number,"card_colors"?: Json,"card_design"?: string,"card_prefix": string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name": string,"reward_label"?: string,"slug": string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
                   }
                   Update: {
-                    "birthday_enabled"?: boolean,"birthday_percent"?: number,"card_design"?: string,"card_prefix"?: string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name"?: string,"reward_label"?: string,"slug"?: string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
+                    "birthday_enabled"?: boolean,"birthday_percent"?: number,"card_colors"?: Json,"card_design"?: string,"card_prefix"?: string,"created_at"?: string,"id"?: string,"last_card_number"?: number,"last_client_number"?: number,"name"?: string,"reward_label"?: string,"slug"?: string,"stamp_cooldown_minutes"?: number,"stamps_required"?: number,"suspended_at"?: string | null
                   }
                   Relationships: [
                     

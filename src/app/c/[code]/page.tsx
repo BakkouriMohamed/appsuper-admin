@@ -6,7 +6,8 @@ import { LoyaltyButtons } from "@/components/loyalty-buttons";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LoyaltyCard } from "@/components/loyalty-card";
 import { QrCode } from "@/components/qr-code";
-import { CARD_PAGE_BACKGROUND, toCardDesign } from "@/config/card-designs";
+import { cardPalette, toCustomColors } from "@/config/card-colors";
+import { toCardDesign } from "@/config/card-designs";
 import { birthdayMessage } from "@/config/birthday";
 import { MESSAGE_VISIBLE_DAYS } from "@/config/cards";
 import { getStaff } from "@/lib/auth";
@@ -53,16 +54,17 @@ async function openCard(code: string): Promise<OpenedCard> {
   return data as OpenedCard;
 }
 
-/** Le dessin choisi par le gérant dans les Réglages. */
+/** Le dessin et les couleurs choisis par le gérant dans les Réglages. */
 async function getCardDesign(businessId: string) {
   const { data, error } = await createAdminClient()
     .from("businesses")
-    .select("card_design")
+    .select("card_design, card_colors")
     .eq("id", businessId)
     .maybeSingle();
   // La carte doit s'ouvrir au comptoir même sans ce réglage : elle prend le dessin par défaut.
   if (error) console.error(error);
-  return toCardDesign(data?.card_design);
+  const design = toCardDesign(data?.card_design);
+  return { design, colors: toCustomColors(data?.card_colors)[design] };
 }
 
 /** Derniers messages du café pour ce client. */
@@ -106,7 +108,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   }
 
   const isCafeStaff = staff?.business.id === card.business_id;
-  const [design, birthdayPercent, messages, pushKey] = await Promise.all([
+  const [{ design, colors }, birthdayPercent, messages, pushKey] = await Promise.all([
     getCardDesign(card.business_id),
     getBirthdayPercent(createAdminClient(), card.client_id),
     isCafeStaff ? [] : getMessages(card.client_id),
@@ -130,11 +132,11 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   };
 
   return (
-    <main className="min-h-dvh p-4" style={{ background: CARD_PAGE_BACKGROUND[design] }}>
+    <main className="min-h-dvh p-4" style={{ background: cardPalette(design, colors).page }}>
       <div className="mx-auto grid max-w-md gap-5">
         {isCafeStaff ? (
           <>
-            <LoyaltyCard design={design} card={cardData} />
+            <LoyaltyCard design={design} colors={colors} card={cardData} />
             <LoyaltyButtons
               clientId={card.client_id}
               cardCode={card.code}
@@ -154,6 +156,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
             <LiveRefresh />
             <LoyaltyCard
               design={design}
+              colors={colors}
               card={cardData}
               qr={
                 <>

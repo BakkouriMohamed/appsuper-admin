@@ -1,16 +1,10 @@
 import { useId } from "react";
 import { LogoSymbol } from "@/components/logo";
+import { cardPalette, DEFAULT_PALETTES, type CardColors, type CardPalette } from "@/config/card-colors";
 import type { CardDesign } from "@/config/card-designs";
 import { gridCells, shelfColumns, smoothPath, trailPoints } from "@/lib/card-layout";
 import { plural } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-const GREEN = "#11553C";
-const CREAM = "#FBF3E4";
-const CARAMEL = "#E39A3F";
-const DARK_CARAMEL = "#C27121";
-const BROWN = "#4A2010";
-const INK = "#0C3426";
 
 /** Largeur des dessins, en unités SVG. */
 const WIDTH = 310;
@@ -30,27 +24,31 @@ export type LoyaltyCardData = {
 };
 
 type Counted = { stamps: number; required: number };
+type Painted = Counted & { palette: CardPalette };
 
 /**
  * La carte de fidélité du client, avec le dessin choisi par le gérant.
+ * `colors` sont les couleurs du gérant pour ce dessin, ou rien pour celles de départ.
  * `qr` est le QR code et son texte : le ticket le met sur la carte, les autres dessins dans un cadre dessous.
  * `children` se place entre la carte et ce cadre. `preview` sert aux petits aperçus des Réglages.
  */
 export function LoyaltyCard({
   design,
   card,
+  colors,
   qr,
   preview = false,
   children,
 }: {
   design: CardDesign;
   card: LoyaltyCardData;
+  colors?: CardColors;
   qr?: React.ReactNode;
   preview?: boolean;
   children?: React.ReactNode;
 }) {
   const stamps = Math.min(card.stamps, card.required);
-  const props = { ...card, stamps, preview };
+  const props = { ...card, stamps, preview, palette: cardPalette(design, colors) };
   return (
     <>
       {design === "ticket" ? <TicketCard {...props} qr={qr} /> : <SimpleCard {...props} design={design} />}
@@ -64,28 +62,20 @@ export function LoyaltyCard({
   );
 }
 
-type CardProps = LoyaltyCardData & { preview: boolean };
-
-const LOOKS = {
-  tampons: { background: CREAM, color: BROWN },
-  remplit: { background: GREEN, color: CREAM },
-  chiffre: { background: CARAMEL, color: BROWN },
-  chemin: { background: GREEN, color: CREAM },
-  etageres: { background: BROWN, color: CREAM },
-};
+type CardProps = LoyaltyCardData & { preview: boolean; palette: CardPalette };
 
 function SimpleCard({ design, ...card }: CardProps & { design: Exclude<CardDesign, "ticket"> }) {
-  const { stamps, required } = card;
-  const counted = { stamps, required };
+  const { stamps, required, palette } = card;
+  const counted = { stamps, required, palette };
   const left = design === "chiffre";
   return (
     <section
       className={cn("relative grid gap-5 overflow-hidden rounded-panel p-6", !left && "text-center")}
-      style={LOOKS[design]}
+      style={{ background: palette.card, color: palette.text }}
     >
       {left && (
         <svg viewBox="-50 -50 100 100" aria-hidden className="absolute top-12 -right-24 size-80">
-          <LogoSymbol leaf="#EDB064" reward="#EDB064" bean="#EDB064" />
+          <LogoSymbol leaf={palette.detail} reward={palette.detail} bean={palette.detail} />
         </svg>
       )}
       <CafeName {...card} />
@@ -200,8 +190,8 @@ function Drawing({ height, children, ...counted }: Counted & { height: number; c
   );
 }
 
-/** Les tampons numérotés et le cadeau, sur fond crème. */
-export function Stamps({ stamps, required }: Counted) {
+/** Les tampons numérotés et le cadeau, sur fond crème sauf si le gérant a changé les couleurs. */
+export function Stamps({ stamps, required, palette = DEFAULT_PALETTES.tampons }: Counted & Partial<Painted>) {
   const { cells, cell, height } = gridCells(required + 1, WIDTH, 103);
   const radius = cell * 0.42;
   const ready = stamps >= required;
@@ -213,17 +203,17 @@ export function Stamps({ stamps, required }: Counted) {
             <>
               <circle
                 r={radius}
-                fill={ready ? CARAMEL : "none"}
-                stroke={DARK_CARAMEL}
+                fill={ready ? palette.detail : "none"}
+                stroke={palette.detailLine}
                 strokeWidth={Math.max(1.5, cell * 0.03)}
               />
-              <Gift size={cell * 0.4} color={ready ? BROWN : DARK_CARAMEL} />
+              <Gift size={cell * 0.4} color={ready ? palette.onDetail : palette.detailLine} />
             </>
           ) : i < stamps ? (
             <>
-              <circle r={radius} fill={GREEN} />
+              <circle r={radius} fill={palette.coffee} />
               <g transform={`rotate(${TILTS[i % TILTS.length]}) scale(${(cell * 0.56) / 100})`}>
-                <LogoSymbol leaf={CREAM} reward={CARAMEL} bean={CREAM} />
+                <LogoSymbol leaf={palette.onCoffee} reward={palette.detail} bean={palette.onCoffee} />
               </g>
             </>
           ) : (
@@ -231,14 +221,14 @@ export function Stamps({ stamps, required }: Counted) {
               <circle
                 r={radius - 1}
                 fill="none"
-                stroke="#BFA98C"
+                stroke={palette.line}
                 strokeWidth={Math.max(1.2, cell * 0.024)}
                 strokeDasharray={`${cell * 0.06} ${cell * 0.06}`}
               />
               <text
                 y={cell * 0.1}
                 textAnchor="middle"
-                fill="#7D6147"
+                fill={palette.muted}
                 fontSize={cell * 0.3}
                 className="font-heading"
               >
@@ -253,7 +243,7 @@ export function Stamps({ stamps, required }: Counted) {
 }
 
 /** Le symbole du logo se remplit du bas vers le haut. */
-function FillingBean({ stamps, required }: Counted) {
+function FillingBean({ stamps, required, palette }: Painted) {
   const clip = useId();
   // Le symbole va de -50 à 50 : le niveau dépasse le haut quand la carte est pleine.
   const level = stamps >= required ? -60 : 50 - (100 * stamps) / required;
@@ -268,25 +258,26 @@ function FillingBean({ stamps, required }: Counted) {
         <path d={`M-50 ${level}q12.5 -5 25 0t25 0t25 0t25 0V60H-50Z`} />
       </clipPath>
       <g opacity="0.16">
-        <LogoSymbol leaf={CREAM} reward={CREAM} bean={CREAM} />
+        <LogoSymbol leaf={palette.coffee} reward={palette.coffee} bean={palette.coffee} />
       </g>
       {stamps > 0 && (
         <g clipPath={`url(#${clip})`}>
-          <LogoSymbol leaf={CREAM} reward={CARAMEL} bean={CREAM} />
+          <LogoSymbol leaf={palette.coffee} reward={palette.detail} bean={palette.coffee} />
         </g>
       )}
     </svg>
   );
 }
 
-function Segments({ stamps, required }: Counted) {
-  const empty = "rgb(74 32 16 / 0.2)";
+function Segments({ stamps, required, palette }: Painted) {
+  // 33 : la même couleur, à 20 %.
+  const empty = `${palette.coffee}33`;
   if (required > MAX_SEGMENTS) {
     return (
       <div aria-hidden className="relative h-4 overflow-hidden rounded-full" style={{ background: empty }}>
         <div
           className="h-full rounded-full"
-          style={{ width: `${(100 * stamps) / required}%`, background: BROWN }}
+          style={{ width: `${(100 * stamps) / required}%`, background: palette.coffee }}
         />
       </div>
     );
@@ -294,13 +285,17 @@ function Segments({ stamps, required }: Counted) {
   return (
     <div aria-hidden className={cn("relative flex", required > 12 ? "gap-1" : "gap-1.5")}>
       {Array.from({ length: required }, (_, i) => (
-        <div key={i} className="h-4 flex-1 rounded-full" style={{ background: i < stamps ? BROWN : empty }} />
+        <div
+          key={i}
+          className="h-4 flex-1 rounded-full"
+          style={{ background: i < stamps ? palette.coffee : empty }}
+        />
       ))}
     </div>
   );
 }
 
-function Trail({ stamps, required }: Counted) {
+function Trail({ stamps, required, palette }: Painted) {
   const { points, cell, height } = trailPoints(required + 1, WIDTH, 92);
   const ready = stamps >= required;
   const gift = points[required];
@@ -309,33 +304,33 @@ function Trail({ stamps, required }: Counted) {
       <path
         d={smoothPath(points)}
         fill="none"
-        stroke="#2F705A"
+        stroke={palette.line}
         strokeWidth={cell * 0.12}
         strokeLinecap="round"
       />
       {points.slice(0, required).map(({ x, y }, i) => (
         <g key={i} transform={`translate(${x} ${y})`}>
-          <circle r={cell * 0.31} fill={GREEN} />
+          <circle r={cell * 0.31} fill={palette.card} />
           <g transform={`rotate(${TILTS[i % TILTS.length] * 2.5})`}>
-            <Bean size={cell * 0.54} fill={i < stamps ? CARAMEL : "#3C7E67"} gap={GREEN} />
+            <Bean size={cell * 0.54} fill={i < stamps ? palette.coffee : palette.empty} gap={palette.card} />
           </g>
           {i === stamps - 1 && !ready && (
-            <circle r={cell * 0.35} fill="none" stroke={CREAM} strokeWidth={cell * 0.033} />
+            <circle r={cell * 0.35} fill="none" stroke={palette.text} strokeWidth={cell * 0.033} />
           )}
         </g>
       ))}
       <g transform={`translate(${gift.x} ${gift.y})`}>
-        <circle r={cell * 0.42} fill={ready ? CARAMEL : CREAM} />
-        <Gift size={cell * 0.45} color={BROWN} />
+        <circle r={cell * 0.42} fill={ready ? palette.coffee : palette.detail} />
+        <Gift size={cell * 0.45} color={ready ? palette.onCoffee : palette.onDetail} />
       </g>
     </Drawing>
   );
 }
 
-function Cup({ full }: { full: boolean }) {
+function Cup({ full, palette }: { full: boolean; palette: CardPalette }) {
   if (!full) {
     return (
-      <g fill="none" stroke="#B48A6D" strokeWidth="2.5">
+      <g fill="none" stroke={palette.line} strokeWidth="2.5">
         <path d="M21 -20h4a8 8 0 0 1 0 15h-9" />
         <path d="M-23 -27H21V-18A22 17 0 0 1 6 -1.500H-8A22 17 0 0 1 -23 -18Z" />
       </g>
@@ -346,19 +341,19 @@ function Cup({ full }: { full: boolean }) {
       <path
         d="M-9 -36q-6 -7 0 -14M5 -36q-6 -7 0 -14"
         fill="none"
-        stroke={CREAM}
+        stroke={palette.coffee}
         strokeWidth="3"
         strokeLinecap="round"
         opacity="0.75"
       />
-      <path d="M20 -20h5a8 8 0 0 1 0 16h-9" fill="none" stroke={CREAM} strokeWidth="5" />
-      <path d="M-24 -28H22V-18A23 18 0 0 1 6 0H-8A23 18 0 0 1 -24 -18Z" fill={CREAM} />
-      <path d="M-24 -28H22V-20H-24Z" fill={CARAMEL} />
+      <path d="M20 -20h5a8 8 0 0 1 0 16h-9" fill="none" stroke={palette.coffee} strokeWidth="5" />
+      <path d="M-24 -28H22V-18A23 18 0 0 1 6 0H-8A23 18 0 0 1 -24 -18Z" fill={palette.coffee} />
+      <path d="M-24 -28H22V-20H-24Z" fill={palette.detail} />
     </>
   );
 }
 
-function Shelves({ stamps, required }: Counted) {
+function Shelves({ stamps, required, palette }: Painted) {
   const columns = shelfColumns(required);
   const rows = Math.ceil(required / columns);
   const slot = Math.min(WIDTH / columns, 90);
@@ -375,7 +370,7 @@ function Shelves({ stamps, required }: Counted) {
           width={WIDTH}
           height={board}
           rx={board / 2}
-          fill={CARAMEL}
+          fill={palette.detail}
         />
       ))}
       {Array.from({ length: required }, (_, i) => (
@@ -383,7 +378,7 @@ function Shelves({ stamps, required }: Counted) {
           key={i}
           transform={`translate(${start + ((i % columns) + 0.41) * slot} ${(Math.floor(i / columns) + 1) * rowHeight - board}) scale(${scale})`}
         >
-          <Cup full={i < stamps} />
+          <Cup full={i < stamps} palette={palette} />
         </g>
       ))}
     </Drawing>
@@ -391,21 +386,24 @@ function Shelves({ stamps, required }: Counted) {
 }
 
 function TicketCard({ qr, ...card }: CardProps & { qr?: React.ReactNode }) {
-  const { stamps, required } = card;
+  const { stamps, required, palette } = card;
   const ready = stamps >= required;
   const columns = required <= 10 ? Math.max(required, 6) : 10;
   const slot = WIDTH / columns;
   const rowHeight = slot * 1.15;
   const start = (WIDTH - Math.min(required, columns) * slot) / 2;
   return (
-    <section className="overflow-hidden rounded-panel bg-white" style={{ color: INK }}>
+    <section
+      className="overflow-hidden rounded-panel"
+      style={{ background: palette.card, color: palette.text }}
+    >
       <div
         className="flex items-center justify-between gap-4 px-6 py-5"
-        style={{ background: GREEN, color: CREAM }}
+        style={{ background: palette.coffee, color: palette.onCoffee }}
       >
         <CafeName {...card} className="min-w-0" />
         <svg viewBox="-50 -50 100 100" aria-hidden className="size-12 shrink-0">
-          <LogoSymbol leaf={CREAM} reward={CARAMEL} bean={CREAM} />
+          <LogoSymbol leaf={palette.onCoffee} reward={palette.detail} bean={palette.onCoffee} />
         </svg>
       </div>
       <div className="grid gap-4 p-6">
@@ -417,8 +415,8 @@ function TicketCard({ qr, ...card }: CardProps & { qr?: React.ReactNode }) {
             >
               <Bean
                 size={slot * 0.98}
-                fill={ready ? DARK_CARAMEL : i < stamps ? GREEN : "#CFDFD6"}
-                gap="#FFFFFF"
+                fill={ready ? palette.detailLine : i < stamps ? palette.coffee : palette.empty}
+                gap={palette.card}
               />
             </g>
           ))}
@@ -432,20 +430,34 @@ function TicketCard({ qr, ...card }: CardProps & { qr?: React.ReactNode }) {
       </div>
       {qr && (
         <>
-          <div aria-hidden className="relative mx-6 border-t-3 border-dashed border-[#BFD0C6]">
+          <div
+            aria-hidden
+            className="relative mx-6 border-t-3 border-dashed"
+            style={{ borderColor: palette.line }}
+          >
             <span
               className="absolute -top-4 -left-10 size-7 rounded-full"
-              style={{ background: "#E7EFE9" }}
+              style={{ background: palette.page }}
             />
             <span
               className="absolute -top-4 -right-10 size-7 rounded-full"
-              style={{ background: "#E7EFE9" }}
+              style={{ background: palette.page }}
             />
           </div>
-          <div className="grid justify-items-center gap-3 px-6 pt-6 text-center">{qr}</div>
+          {/* Le QR code reste sur du blanc, pour que le téléphone du comptoir le lise toujours. */}
+          <div
+            className={cn(
+              "grid justify-items-center gap-3 text-center",
+              palette.card.toUpperCase() === "#FFFFFF"
+                ? "px-6 pt-6"
+                : "mx-6 mt-6 rounded-xl bg-white p-4 text-foreground",
+            )}
+          >
+            {qr}
+          </div>
         </>
       )}
-      <div className="p-6 pt-5 text-muted-foreground">
+      <div className="p-6 pt-5" style={{ color: palette.muted }}>
         <Owner {...card} />
       </div>
     </section>

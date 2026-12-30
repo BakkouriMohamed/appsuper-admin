@@ -8,6 +8,7 @@ import { requireOwner, requireStaff } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { syncBusinessCards } from "@/lib/wallet";
+import { colorProblem, defaultColors, sameColors, toCustomColors } from "@/config/card-colors";
 import { CARD_DESIGN_IDS } from "@/config/card-designs";
 import { DEFAULT_SUGGESTIONS } from "@/config/suggestions";
 
@@ -72,6 +73,32 @@ export async function updateCardDesign(_: ActionState, formData: FormData): Prom
   if (error) return { ok: false, message: GENERIC_ERROR };
   refresh();
   return { ok: true, message: "Carte enregistrée. Tes clients la voient dès maintenant." };
+}
+
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i, "Une couleur n'est pas valide.");
+const cardColorsSchema = z.object({
+  design: z.enum(CARD_DESIGN_IDS, "Choisis une carte."),
+  colors: z.object({ card: hexColor, text: hexColor, coffee: hexColor, detail: hexColor }),
+});
+
+/** Change les couleurs d'un seul dessin ; les autres gardent les leurs. */
+export async function updateCardColors(_: ActionState, formData: FormData): Promise<ActionState> {
+  const { business } = await requireOwner();
+  const { design: id, ...values } = Object.fromEntries(formData);
+  const parsed = cardColorsSchema.safeParse({ design: id, colors: values });
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const { design, colors } = parsed.data;
+  const problem = colorProblem(design, colors);
+  if (problem) return { ok: false, message: problem };
+
+  const card_colors = toCustomColors(business.card_colors);
+  if (sameColors(colors, defaultColors(design))) delete card_colors[design];
+  else card_colors[design] = colors;
+  const supabase = await createClient();
+  const { error } = await supabase.from("businesses").update({ card_colors }).eq("id", business.id);
+  if (error) return { ok: false, message: GENERIC_ERROR };
+  refresh();
+  return { ok: true, message: "Couleurs enregistrées." };
 }
 
 const staffSchema = z.object({

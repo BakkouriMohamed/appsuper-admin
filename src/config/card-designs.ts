@@ -16,13 +16,3 @@ export const CARD_DESIGN_IDS = CARD_DESIGNS.map(({ id }) => id);
 export function toCardDesign(value: unknown): CardDesign {
   return CARD_DESIGN_IDS.find((id) => id === value) ?? "tampons";
 }
-
-/** Fond de la page autour de la carte. */
-export const CARD_PAGE_BACKGROUND: Record<CardDesign, string> = {
-  tampons: "#EBDCC0",
-  remplit: "#E7EFE9",
-  chiffre: "#FBF3E4",
-  ticket: "#E7EFE9",
-  chemin: "#E7EFE9",
-  etageres: "#F1E4CC",
-};

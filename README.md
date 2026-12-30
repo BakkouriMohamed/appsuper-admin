@@ -101,6 +101,7 @@ Le gérant choisit la carte de ses clients dans **Réglages**, parmi six dessins
 
 - Les dessins sont dans `src/components/loyalty-card.tsx`, leur liste dans `src/config/card-designs.ts`. Un nouveau dessin s'ajoute aussi dans la contrainte `card_design` de la table `businesses`.
 - Le choix change la carte web. L'image de Google Wallet reste la même.
+- Sous chaque carte, **Personnaliser** change ses couleurs : fond, texte, cafés et détail. Elles sont dans la colonne `card_colors` de la table `businesses`. Les couleurs de départ, les mélanges tout prêts et les règles de lisibilité sont dans `src/config/card-colors.ts`.
 
 ## Préparer la plaque du comptoir
 
