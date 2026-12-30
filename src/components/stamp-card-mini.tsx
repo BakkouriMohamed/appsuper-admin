@@ -8,14 +8,20 @@ const PADDING = 8;
 /** Sous cette taille, le logo serait illisible : le tampon devient un rond plein. */
 const MIN_LOGO_CELL = 14;
 
-/** La carte à tampons du client en petit, sans texte, posée debout sur le comptoir. */
+/**
+ * La carte à tampons du client en petit, sans texte.
+ * `standing` la pose debout sur le comptoir de l'accueil ; sinon, c'est une carte entière avec des tampons
+ * simples, pour les listes.
+ */
 export function StampCardMini({
   stamps,
   required,
+  standing = false,
   className,
 }: {
   stamps: number;
   required: number;
+  standing?: boolean;
   className?: string;
 }) {
   const filled = Math.min(stamps, required);
@@ -30,7 +36,20 @@ export function StampCardMini({
       aria-label={`${plural(filled, "café")} sur ${required}`}
       className={cn("block shrink-0", className)}
     >
-      <path d={`M0 ${bottom}V9Q0 0 9 0H91Q100 0 100 9V${bottom}Z`} fill="var(--brand-cream)" />
+      {standing ? (
+        <path d={`M0 ${bottom}V9Q0 0 9 0H91Q100 0 100 9V${bottom}Z`} fill="var(--brand-cream)" />
+      ) : (
+        <rect
+          x="1"
+          y="1"
+          width="98"
+          height={bottom - 2}
+          rx="10"
+          fill="var(--brand-cream)"
+          stroke="#E4D3B4"
+          strokeWidth="2"
+        />
+      )}
       {cells.map(({ x, y }, i) => (
         <g key={i} transform={`translate(${x + PADDING} ${y + PADDING})`}>
           {i === required ? (
@@ -46,7 +65,7 @@ export function StampCardMini({
           ) : i < filled ? (
             <>
               <circle r={radius} fill="var(--primary)" />
-              {cell >= MIN_LOGO_CELL && (
+              {standing && cell >= MIN_LOGO_CELL && (
                 <g transform={`scale(${(cell * 0.55) / 100})`}>
                   <LogoSymbol
                     leaf="var(--brand-cream)"

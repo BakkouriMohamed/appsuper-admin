@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
-import { LoyaltyBeans, CoffeeCount } from "@/components/loyalty-beans";
+import { Stamps } from "@/components/loyalty-card";
 import { QrCode } from "@/components/qr-code";
 import { PageHeader } from "@/components/page-header";
 import { requireStaff } from "@/lib/auth";
@@ -56,13 +56,18 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-8">
         <section className="grid gap-5 rounded-panel bg-card p-5 sm:p-6">
-          <LoyaltyBeans
-            stamps={client.stamps}
-            required={business.stamps_required}
-            className="mx-auto w-full max-w-56 sm:max-w-72"
-          >
-            <CoffeeCount stamps={client.stamps} required={business.stamps_required} />
-          </LoyaltyBeans>
+          <div className="grid gap-4 rounded-xl bg-brand-cream p-5 text-(--logo-brown)">
+            <div className="mx-auto w-full max-w-72">
+              <Stamps
+                stamps={Math.min(client.stamps, business.stamps_required)}
+                required={business.stamps_required}
+              />
+            </div>
+            <p className="text-center font-heading text-4xl leading-none" aria-hidden>
+              {client.stamps}
+              <span className="text-xl"> sur {business.stamps_required}</span>
+            </p>
+          </div>
           <p className="text-center text-lg">
             {remaining === 0
               ? `Carte pleine : ${business.reward_label}`

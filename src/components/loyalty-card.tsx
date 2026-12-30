@@ -200,7 +200,8 @@ function Drawing({ height, children, ...counted }: Counted & { height: number; c
   );
 }
 
-function Stamps({ stamps, required }: Counted) {
+/** Les tampons numérotés et le cadeau, sur fond crème. */
+export function Stamps({ stamps, required }: Counted) {
   const { cells, cell, height } = gridCells(required + 1, WIDTH, 103);
   const radius = cell * 0.42;
   const ready = stamps >= required;

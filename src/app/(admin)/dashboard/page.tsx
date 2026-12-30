@@ -68,6 +68,7 @@ export default async function DashboardPage() {
                     {missing <= 0 ? "Carte pleine" : `Encore ${plural(missing, "café")}`}
                   </span>
                   <StampCardMini
+                    standing
                     stamps={client.stamps}
                     required={required}
                     className="mt-2 w-full max-w-28 translate-y-0.5"

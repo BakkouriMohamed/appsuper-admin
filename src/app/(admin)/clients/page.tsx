@@ -2,9 +2,9 @@ import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
-import { LoyaltyBeans } from "@/components/loyalty-beans";
 import { PageHeader } from "@/components/page-header";
 import { SegmentBadge } from "@/components/segment-badge";
+import { StampCardMini } from "@/components/stamp-card-mini";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isSegment, SEGMENT_KEYS, SEGMENTS } from "@/config/segments";
@@ -102,7 +102,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
                 href={`/clients/${client.id}`}
                 className="flex items-center gap-4 px-4 py-3 hover:bg-muted sm:px-6"
               >
-                <LoyaltyBeans stamps={client.stamps} required={business.stamps_required} className="w-13" />
+                <StampCardMini stamps={client.stamps} required={business.stamps_required} className="w-16" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-medium">{client.display_name}</p>
                   <p className="text-sm text-muted-foreground">
@@ -112,7 +112,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
                   </p>
                 </div>
                 <SegmentBadge segment={client.segment} className="w-28 text-sm max-sm:hidden" />
-                <span className="w-16 text-right">
+                <span className="w-20 text-right whitespace-nowrap">
                   <span className="font-heading text-3xl leading-none">{client.stamps}</span>
                   <span className="text-sm text-muted-foreground"> sur {business.stamps_required}</span>
                 </span>
