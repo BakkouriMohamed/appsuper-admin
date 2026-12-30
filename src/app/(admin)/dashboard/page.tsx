@@ -1,7 +1,7 @@
 import { Coffee, Gift, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LoyaltyBeans } from "@/components/loyalty-beans";
+import { CoffeeGlass } from "@/components/coffee-glass";
 import { SegmentBadge } from "@/components/segment-badge";
 import { SEGMENT_KEYS, SEGMENTS } from "@/config/segments";
 import { requireStaff } from "@/lib/auth";
@@ -14,13 +14,7 @@ export const metadata: Metadata = { title: "Accueil" };
 
 /** Un client est « tout près » quand il lui manque ce nombre de cafés, ou moins. */
 const CLOSE_TO_REWARD = 2;
-const BEANS_ON_COUNTER = 6;
-
-const ON_WALL = {
-  filled: "var(--brand-cream)",
-  empty: "#2F705A",
-  ready: "var(--brand-caramel)",
-};
+const GLASSES_ON_COUNTER = 6;
 
 function counterTitle(ready: number, close: number) {
   if (ready > 0) return `${plural(ready, "récompense")} à offrir`;
@@ -50,8 +44,8 @@ export default async function DashboardPage() {
     <>
       <h1 className="text-4xl leading-none sm:text-5xl">{business.name}</h1>
 
-      {/* Le comptoir : les cartes des clients posées dessus, la plus remplie en premier. */}
-      <section className="overflow-hidden rounded-panel bg-primary text-brand-cream [--bean-gap:var(--primary)]">
+      {/* Le comptoir : un verre par client posé dessus, le plus rempli en premier. */}
+      <section className="overflow-hidden rounded-panel bg-primary text-brand-cream">
         <div className="grid gap-1 px-5 pt-6 sm:px-8 sm:pt-8">
           <h2 className="text-3xl leading-none text-balance sm:text-4xl">{counterTitle(ready, close)}</h2>
           {started.length === 0 && (
@@ -61,7 +55,7 @@ export default async function DashboardPage() {
           )}
         </div>
         <ul className="grid min-h-28 grid-cols-3 items-end gap-x-2 gap-y-6 px-3 pt-7 sm:px-6 lg:grid-cols-6">
-          {started.slice(0, BEANS_ON_COUNTER).map((client, i) => {
+          {started.slice(0, GLASSES_ON_COUNTER).map((client, i) => {
             const missing = required - client.stamps;
             return (
               <li key={client.id} className={cn("min-w-0", i >= 3 && "hidden lg:block")}>
@@ -73,12 +67,7 @@ export default async function DashboardPage() {
                   <span className="text-sm text-brand-cream/85">
                     {missing <= 0 ? "Carte pleine" : `Encore ${plural(missing, "café")}`}
                   </span>
-                  <LoyaltyBeans
-                    stamps={client.stamps}
-                    required={required}
-                    colors={ON_WALL}
-                    className="mt-2 w-full max-w-28 translate-y-0.5"
-                  />
+                  <CoffeeGlass stamps={client.stamps} required={required} className="mt-2 w-full max-w-28" />
                 </Link>
               </li>
             );
