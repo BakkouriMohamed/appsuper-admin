@@ -171,7 +171,7 @@ function Bean({ size, fill, gap }: { size: number; fill: string; gap: string }) 
 }
 
 /** Le cadeau, centré sur 0,0. */
-function Gift({ size, color }: { size: number; color: string }) {
+export function Gift({ size, color }: { size: number; color: string }) {
   return (
     <g
       transform={`scale(${size / 24}) translate(-12 -12)`}
