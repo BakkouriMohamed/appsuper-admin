@@ -5,7 +5,7 @@ import { GoogleWalletButton } from "@/components/google-wallet-button";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LoyaltyCard } from "@/components/loyalty-card";
-import { QrCode } from "@/components/qr-code";
+import { LiveQrCode } from "@/components/live-qr-code";
 import { cardPalette, toCustomColors } from "@/config/card-colors";
 import { toCardDesign } from "@/config/card-designs";
 import { birthdayMessage } from "@/config/birthday";
@@ -17,7 +17,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getPushPublicKey } from "@/lib/push";
 import { isWalletEnabled } from "@/lib/wallet";
 import { publicCode } from "@/lib/wallet/pass";
+import { cn } from "@/lib/utils";
 import { PushToggle } from "./push-toggle";
+import { ShowQr } from "./show-qr";
 
 export async function generateMetadata({ params }: PageProps<"/c/[code]">): Promise<Metadata> {
   const { code } = await params;
@@ -122,6 +124,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   const birthday =
     birthdayPercent !== null ? birthdayMessage(card.business_name, birthdayPercent, null) : null;
   const remaining = Math.max(card.stamps_required - card.stamps, 0);
+  const cardUrl = `${siteUrl()}/c/${card.code}`;
   const cardData = {
     cafe: card.business_name,
     client: card.display_name,
@@ -132,7 +135,10 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
   };
 
   return (
-    <main className="min-h-dvh p-4" style={{ background: cardPalette(design, colors).page }}>
+    <main
+      className={cn("min-h-dvh p-4", !isCafeStaff && "pb-28")}
+      style={{ background: cardPalette(design, colors).page }}
+    >
       <div className="mx-auto grid max-w-md gap-5">
         {isCafeStaff ? (
           <>
@@ -160,11 +166,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
               card={cardData}
               qr={
                 <>
-                  <QrCode
-                    value={`${siteUrl()}/c/${card.code}`}
-                    label="QR code de ta carte"
-                    className="w-full max-w-52"
-                  />
+                  <LiveQrCode url={cardUrl} label="QR code de ta carte" className="w-full max-w-60" />
                   <p className="font-medium text-balance">Montre ce code au comptoir à chaque café.</p>
                   {isIphone && !pushKey && (
                     <p className="text-sm text-muted-foreground">
@@ -213,6 +215,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/c/[
             >
               Espace personnel du café
             </Link>
+            <ShowQr url={cardUrl} code={cardData.code} />
           </>
         )}
       </div>

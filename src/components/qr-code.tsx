@@ -1,7 +1,8 @@
 import { encode } from "uqr";
 import { cn } from "@/lib/utils";
 
-const BORDER = 2;
+/** Marge blanche demandée par la norme : sans elle, certains téléphones ne trouvent pas le code. */
+const BORDER = 4;
 
 /** Dessin du QR code : un carré par point noir. */
 export function qrShape(value: string) {

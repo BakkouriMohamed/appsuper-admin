@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { LoyaltyButtons } from "@/components/loyalty-buttons";
 import { Stamps } from "@/components/loyalty-card";
-import { QrCode } from "@/components/qr-code";
+import { LiveQrCode } from "@/components/live-qr-code";
 import { PageHeader } from "@/components/page-header";
 import { requireStaff } from "@/lib/auth";
 import { getBirthdayPercent } from "@/lib/birthday-offers";
@@ -98,8 +98,8 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
             )}
             {activeCard && (
               <ShowCardDialog>
-                <QrCode
-                  value={`${siteUrl()}/c/${activeCard.code}`}
+                <LiveQrCode
+                  url={`${siteUrl()}/c/${activeCard.code}`}
                   label={`Carte de ${client.display_name}`}
                   className="mx-auto w-full max-w-64"
                 />

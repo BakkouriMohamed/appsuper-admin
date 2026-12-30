@@ -65,6 +65,13 @@
   --radius-panel: 1.5rem;
   --animate-bean-pop: bean-pop 600ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
 
+  --animate-qr-countdown: qr-countdown 10s linear both;
+
+  @keyframes qr-countdown {
+    to {
+      transform: scaleX(0);
+    }
+  }
   @keyframes bean-pop {
     from {
       opacity: 0;
