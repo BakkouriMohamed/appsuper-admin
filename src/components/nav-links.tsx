@@ -52,7 +52,7 @@ export function ScannerLink() {
     <Link
       href={SCANNER.href}
       aria-current={active ? "page" : undefined}
-      className="hidden min-h-11 items-center gap-2 rounded-full bg-brand-caramel px-5 font-medium text-foreground outline-offset-2 hover:bg-[#EDAE5C] focus-visible:outline-3 focus-visible:outline-current lg:flex"
+      className="hidden min-h-11 items-center gap-2 rounded-full bg-[#C27121] px-5 font-medium text-[#24150F] outline-offset-2 hover:bg-[#D08332] focus-visible:outline-3 focus-visible:outline-current lg:flex"
     >
       <ScanLine className="size-5" aria-hidden />
       {SCANNER.label}
