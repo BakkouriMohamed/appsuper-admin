@@ -96,4 +96,41 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+  /* Un champ atteint au clavier ne reste pas caché sous l'en-tête flottant. */
+  html:has(.site-header) {
+    scroll-padding-top: 6rem;
+  }
+}
+
+/* En-tête flottant en verre dépoli. Il passe en vert foncé au-dessus d'un bloc foncé (voir header-tone.tsx). */
+@layer components {
+  .site-header {
+    color: var(--primary);
+    transition: color 0.4s ease;
+  }
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--card) 86%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    box-shadow:
+      0 12px 32px -16px rgb(12 52 38 / 0.45),
+      0 0 0 1px rgb(12 52 38 / 0.08);
+    transition: background-color 0.4s ease;
+  }
+  [data-dark-header] .site-header {
+    --logo-caramel: var(--brand-caramel);
+    --logo-brown: currentColor;
+    color: var(--brand-cream);
+  }
+  [data-dark-header] .site-header::before {
+    background-color: color-mix(in srgb, var(--brand-deep) 86%, transparent);
+    box-shadow:
+      0 12px 32px -16px rgb(0 0 0 / 0.6),
+      0 0 0 1px rgb(251 243 228 / 0.16);
+  }
 }
