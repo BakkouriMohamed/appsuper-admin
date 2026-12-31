@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </main>
       <nav
         aria-label="Raccourcis"
-        className="fixed inset-x-0 bottom-0 z-40 bg-primary p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
+        className="glass-bar fixed inset-x-2.5 bottom-[max(0.625rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full p-1.5 lg:hidden"
       >
         <BottomLinks isOwner={staff.isOwner} />
       </nav>

@@ -96,7 +96,7 @@ export function BottomLinks({ isOwner }: { isOwner: boolean }) {
   // Le scanner est toujours au milieu, sous le pouce.
   const links = isOwner ? [HOME, CLIENTS, SCANNER, CARDS, MESSAGES] : [HOME, SCANNER, CLIENTS];
   return (
-    <ul className="mx-auto flex max-w-md items-end">
+    <ul className="flex items-end">
       {links.map((link) => {
         const { href, label, icon: Icon } = link;
         const active = isActive(href);
@@ -107,16 +107,16 @@ export function BottomLinks({ isOwner }: { isOwner: boolean }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand-cream",
+                "flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-xs text-primary focus-visible:outline-3 focus-visible:outline-current",
                 isScanner
-                  ? "font-medium text-brand-cream"
+                  ? "font-medium"
                   : active
-                    ? "bg-brand-cream font-medium text-primary"
-                    : "text-brand-cream hover:bg-white/10",
+                    ? "bg-primary/14 font-medium text-foreground"
+                    : "active:bg-primary/8",
               )}
             >
               {isScanner ? (
-                <span className="-mt-9 flex size-15 items-center justify-center rounded-full bg-brand-caramel text-foreground ring-6 ring-primary">
+                <span className="glass-button -mt-9 flex size-15 items-center justify-center rounded-full bg-[#C27121] text-[#24150F]">
                   <Icon className="size-7" aria-hidden />
                 </span>
               ) : (
